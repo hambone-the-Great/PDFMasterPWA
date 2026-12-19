@@ -1,255 +1,596 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="utf-8" />   
-    <title>PDF Master Web App</title>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="manifest" href="/manifest.json">
-    <link href="/styles/reset.css" rel="stylesheet" />
-    <link href="/styles/main.css" rel="stylesheet" />
-    <link href="/styles/mobile.css" rel="stylesheet" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PDF Master — Edit, Merge &amp; Protect PDFs. Zero Uploads.</title>
+  <meta name="description" content="A free, private PDF studio that runs 100% in your browser. Merge, split, rotate, scan and AES-256 protect PDFs — your files never leave your device." />
+  <meta name="theme-color" content="#121620" id="metaThemeColor" />
+  <link rel="canonical" href="https://pdfmaster.azurewebsites.net/" />
+  <link rel="icon" type="image/svg+xml" href="/images/pdf-master-mark.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.json" />
 
-    <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(reg => {
+  <!-- Open Graph / Social Share Card (2400x1260) -->
+  <meta property="og:title" content="PDF Master — Edit, Merge &amp; Protect PDFs. Zero Uploads." />
+  <meta property="og:description" content="A free, private PDF studio that runs 100% in your browser. Merge, split, rotate, scan and AES-256 protect PDFs — your files never leave your device." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pdfmaster.azurewebsites.net/" />
+  <meta property="og:image" content="https://pdfmaster.azurewebsites.net/images/og-share-card.png" />
+  <meta property="og:image:secure_url" content="https://pdfmaster.azurewebsites.net/images/og-share-card.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="2400" />
+  <meta property="og:image:height" content="1260" />
+  <meta property="og:image:alt" content="PDF Master — Edit, Merge &amp; Protect PDFs. Zero Uploads. 100% Local, AES-256, 0 Trackers, Free Forever." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PDF Master — Edit, Merge &amp; Protect PDFs. Zero Uploads." />
+  <meta name="twitter:description" content="Free, private PDF tools that run 100% in your browser. Your files never leave your device." />
+  <meta name="twitter:image" content="https://pdfmaster.azurewebsites.net/images/og-share-card.png" />
+  <meta name="twitter:image:alt" content="PDF Master — Edit, Merge &amp; Protect PDFs. Zero Uploads. 100% Local, AES-256, 0 Trackers, Free Forever." />
+  <meta name="twitter:site" content="@SchuffSoftware" />
+  <meta name="twitter:creator" content="@MarcusSchuff" />
 
-                console.log("Service Worker Registered! Scope: " + reg.scope);
+  <!-- Early theme init (zero flash) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("pdfmaster_theme");
+        var theme = saved === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("metaThemeColor");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#FFFFFF" : "#121620");
+      } catch (e) {}
+    })();
+  </script>
 
-                const sw = reg.installing || reg.waiting || reg.active;
-                sw.postMessage("The service worker is working!");
+  <link href="/styles/main.css" rel="stylesheet" />
+  <link href="/styles/mobile.css" rel="stylesheet" />
 
-            }).catch(error => {
-                console.log("Service Worker Registration Failed: " + error);
-            });
-        }
-    </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function (reg) {
+        var sw = reg.installing || reg.waiting || reg.active;
+        if (sw) sw.postMessage("The service worker is working!");
+      }).catch(function (error) {
+        console.log("Service Worker Registration Failed: " + error);
+      });
+    }
+  </script>
 
-    <script src="/scripts/PdfCommon.js"></script>
-    <script src="/scripts/pdf-lib.min.js"></script>
-    <script src="/scripts/pdf-lib-helper.js"></script>
-    <script src="/scripts/PdfMaster.js"></script>
-
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta property="og:title" content="PDF Master Web App" />
-    <meta property="og:type" content="app" />
-    <meta property="og:url" content="https://pdfmaster.azurewebsites.net/" />
-    <meta property="og:image" content="https://pdfmaster.azurewebsites.net/images/pdf-master.png" />
-    <meta property="og:image:secure_url" content="https://pdfmaster.azurewebsites.net/images/pdf-master.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:description" content="A Web App Version of PDF Master by Schuff Software Company; a PDF manipulation program that allows you to split, merge, rotate and password protect PDF files." />
-    <meta property="og:determiner" content="the" />
-    <meta property="fb:app_id" content="220064617751815" />
-    <meta property="twitter:title" content="PDF Master" />
-    <meta property="twitter:description" content="A Web App Version of PDF Master by Schuff Software Company; a PDF manipulation program that allows you to split, merge, rotate and password protect PDF files." />
-    <meta property="twitter:url" content="https://pdfmaster.azurewebsites.net/" />
-    <meta property="twitter:image" content="https://pdfmaster.azurewebsites.net/images/pdf-master.png" />
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:site" content="@SchuffSoftware" />
-    <meta property="twitter:creator" content="@MarcusSchuff" />
-
+  <script src="/scripts/PdfCommon.js"></script>
+  <script src="/scripts/pdf-lib.min.js"></script>
+  <script src="/scripts/pdf-lib-helper.js"></script>
+  <script src="/scripts/PdfMaster.js"></script>
 </head>
 <body>
 
-    <header>
-        <nav>
-            <!--<img id="navLogo" src="/images/pdf-master-512.png" alt="PDF Master Logo featured." />-->
-            <ul>
-                <li class="has_submenu">
-                    <span>File</span>
-                    <ul>
-                        <li><a onclick="PageUI.ResetForm()">Home</a></li>
-                        <li id="btnInstallApp"><a>Install</a></li>
-                        <li><a onclick="PageUI.UploadControl.click()">Open</a></li>
-                        <li><a onclick="PageUI.BtnDelete_Click()">Delete</a></li>
-                        <li><a onclick="PageUI.BtnRename_Click()">Rename</a></li>
-                        <li><a onclick="PageUI.BtnRotate_Click()">Rotate</a></li>
-                        <li><a onclick="PageUI.ShowSplitForm()">Split</a></li>
-                        <li><a onclick="PageUI.BtnMerge_Click()">Merge</a></li>
-                        <li><a onclick="PageUI.ShowProtectorForm()">Protect</a></li>
-                        <li><a onclick="PDFMaster.Download(PageUI.FileUrl, PageUI.ActiveFileName)">Save</a></li>
-                        <li><a onclick="PageUI.BtnSaveAll_Click()">Save All</a></li>
-                        <li><a onclick="PageUI.BtnPrint_Click()">Print</a></li>
-                    </ul>
-                </li>
-                <li class="has_submenu">
-                    <span>About</span>
-                    <ul>
-                        <li><a href="/about.htm">About PDF Master</a></li>
-                        <li><a href="/contact.htm">Developer Contact</a></li>
-                        <li><a href="/dependencies.htm">Dependencies</a></li>
-                        <li><a href="/license.htm">License</a></li>
-                        <li><a href="/privacy.htm">Privacy Policy</a></li>
-                        <li><a href="/terms.htm">Terms and Conditions</a></li>
-                    </ul>
-                </li>
-                <li class="has_submenu">
-                    <span>Help</span>
-                    <ul>                        
-                        <li><a id="btnViewErrors">View Error Log</a></li>
-                        <li><a href="/user-instructions.htm">User Instructions</a></li>
-                        <li><a href="/contact.htm">Contact Support</a></li>
-                        <li><a onclick="PageUI.ResetForm()">Reset App</a></li>
-                        <li><a onclick="PageUI.RefreshPage()">Refresh App</a></li>
-                        <li><a onclick="PageUI.ClearCache()">Clear Cache</a></li>
-                        <li><a onclick="PageUI.ClearData()">Clear Data</a></li>
-                        <li><a onclick="PageUI.ClearSession()">Clear Session</a></li>
-                        <li><a onclick="PageUI.ClearAll()">Clear All &amp; Refresh</a></li>
+  <!-- ===== Inline SVG Icon Sprite ===== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5-7 7"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/></symbol>
+    <symbol id="i-rename" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.1 7.8 20 19M8.1 16.2 20 5"/></symbol>
+    <symbol id="i-merge" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="11" rx="1.5"/><rect x="13" y="9" width="8" height="11" rx="1.5"/><path d="M11 9.5h2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V4h12v5"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M6 15h12v5H6z"/></symbol>
+    <symbol id="i-zip" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 4v16M10 8h2m0 3h2m-4 3h2"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 21v-5h5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.7A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.4 6.9A15.6 15.6 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.3-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M7 3h7l4 4v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M3 8v12a1 1 0 0 0 1 1h10"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4M8.2 13.2l7.6 4"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="logo-mark" viewBox="0 0 64 64">
+      <defs><linearGradient id="pm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B2130"/><stop offset="1" stop-color="#0B0E14"/></linearGradient></defs>
+      <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#pm-bg)" stroke="rgba(255,255,255,.12)"/>
+      <path d="M19 11h19l11 11v29a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="var(--logo-sheet,#F1F3F7)"/>
+      <path d="M38 11l11 11H41a3 3 0 0 1-3-3z" fill="var(--logo-fold,#E11D48)"/>
+      <rect x="22" y="29" width="18" height="2.6" rx="1.3" fill="#CBD5E1"/>
+      <rect x="22" y="35" width="13" height="2.6" rx="1.3" fill="#CBD5E1"/>
+      <path d="M46 37l7 3v5.5c0 4.3-3 7.8-7 9-4-1.2-7-4.7-7-9V40l7-3z" fill="#10B981" stroke="#0B0E14" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M43.2 45.8l2 2 3.8-4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs></svg>
 
-                    </ul>
-                </li>
-                <li><a id="btnRefreshPdf" onclick="PageUI.RefreshPage()" title="Refresh"></a></li>
-                <li><a id="btnShare" onclick="PageUI.Share_Document()" title="Share"></a></li>
-                <li>
-                    <span title="Page Count" id="lblPageCount"></span>
-                </li>
-            </ul>
-            <div id="btnPnlFlasher">...</div>
-        </nav>
-    </header><div id="sidepnl">
-        <input id="btnOpenCamera" type="button" value="Scan with Camera" />
-        <input id="btnUploadImage" type="button" value="Image to PDF" />
-        <!--<input id="" type="button" value="Save to Google Drive" />
-        <input id="" type="button" value="Save to OneDrive" />
-        <input id="" type="button" value="Send with Dropbox" />
-        <input id="" type="button" value="Sign with DocuSign" />-->
-    </div>
+  <div class="app">
+    <!-- ===== TOP BAR ===== -->
+    <header class="topbar">
+      <a class="brand" href="#home" id="btnBrandHome" title="PDF Master">
+        <svg class="logo" role="img" aria-label="PDF Master"><use href="#logo-mark"/></svg>
+        <span class="wordmark">PDF Master</span>
+        <span class="pill pill-trust d-only" title="Your PDFs never leave your device"><span class="dot"></span>100% Local</span>
+      </a>
 
-    <div id="container">
+      <div class="topright">
+        <button type="button" class="files-pill m-only" id="btnFiles" aria-controls="sidebar" aria-expanded="false">
+          <svg class="i"><use href="#i-files"/></svg>Files <span class="count" id="mCount">0</span>
+        </button>
 
-        <div id="fileExplorerWrap">
-            <div id="btnShowExplorer">&gt;</div>
-            <div id="uploadWrap">
-                <input id="btnUpload" type="button" value="Open" />
-                <input id="btnDelete" type="button" value="Delete" />
-                <input id="btnRefresh" type="button" value="Reload" />
-                <input id="btnReorder" type="button" value="Reorder" />
-                <input id="btnSelectAll" type="button" value="Select All" />
-                <input id="btnSaveAll" type="button" value="Save All" />
-                <input id="fileUploader" class="hidden" type="file" accept=".pdf" multiple />
-            </div>
-            <div id="fileExplorer">
-                <div id="myFiles"></div>
-                <div id="dragPanel">
-                    <h1>Drag and drop your files here!</h1>
-                    <img src="/images/drop.svg" alt="Drop file" />
-                </div>
-            </div>
-        </div><div id="pdfWrap">
+        <button type="button" class="btn btn-install install-trigger d-only" id="btnInstallApp" title="Install PDF Master as an app">
+          <svg class="i"><use href="#i-install"/></svg>Install App
+        </button>
 
-            <div id="logoWrap">
-                <h1>PDF Master</h1>
-                <img id="logo2" src="/images/pdf-master.png" alt="PDF Master" />
-                <h4>Created by:</h4>
-                <a href="https://schuff.software" target="_blank"><img id="coLogo" src="/images/ssc.svg" alt="Schuff Software Company" /></a>
-            </div>
+        <button type="button" class="btn btn-icon" id="btnTheme" aria-label="Switch to light theme" title="Toggle Dark / Light theme">
+          <svg class="i" id="icTheme"><use href="#i-sun"/></svg>
+        </button>
 
-            <!-- The PDF Viewer -->
-            <div id="pdfViewer"></div>
-            <!--<object id="pdfViewer" type="application/pdf"></object>-->
-            <!-- We use and iFrame to display the content html pages -->
-            <div id="iframeWrap">
-                <iframe id="iframe_main" width="800" height="600"></iframe>
-            </div>
-
-
-            <div id="loading">
-                <img src="/images/loading.gif" alt="loading" />
-            </div>
-            <div id="refreshPdfBgBtn" onclick="PageUI.RefreshPDF()"></div>
+        <div class="menu-wrap">
+          <button type="button" class="btn btn-icon d-only" id="btnMenu" aria-haspopup="menu" aria-expanded="false" aria-label="About, help and contact" title="About, Help &amp; Contact">
+            <svg class="i"><use href="#i-info"/></svg>
+          </button>
+          <button type="button" class="btn btn-icon m-only" id="btnMenuM" aria-haspopup="menu" aria-expanded="false" aria-label="More options">
+            <svg class="i"><use href="#i-menu"/></svg>
+          </button>
+          <div class="menu" id="appMenu" role="menu">
+            <button type="button" class="m-only install-trigger" id="menuInstallBtn" role="menuitem">
+              <svg class="i"><use href="#i-install"/></svg>Install App
+            </button>
+            <div class="sect">About</div>
+            <a role="menuitem" class="resource-link" href="/about.htm">About PDF Master</a>
+            <a role="menuitem" class="resource-link" href="/dependencies.htm">Dependencies</a>
+            <a role="menuitem" class="resource-link" href="/privacy.htm">Privacy Policy</a>
+            <a role="menuitem" class="resource-link" href="/terms.htm">Terms &amp; Conditions</a>
+            <a role="menuitem" class="resource-link" href="/license.htm">License</a>
+            <hr />
+            <div class="sect">Help &amp; Tools</div>
+            <a role="menuitem" class="resource-link" href="/user-instructions.htm">User Instructions</a>
+            <a role="menuitem" id="btnContactSupport" href="mailto:marcus@schuff.software?subject=PDF%20Master%20Support">
+              <svg class="i"><use href="#i-mail"/></svg>Contact Support
+            </a>
+            <button type="button" role="menuitem" id="btnShare">
+              <svg class="i"><use href="#i-share"/></svg>Share Document
+            </button>
+            <button type="button" role="menuitem" id="btnViewErrors">View Error Log</button>
+            <hr />
+            <div class="sect">Maintenance</div>
+            <button type="button" role="menuitem" id="btnMenuRefresh">Refresh App</button>
+            <button type="button" role="menuitem" id="btnMenuClearCache">Clear Cache</button>
+            <button type="button" role="menuitem" id="btnMenuClearData">Clear Saved Documents</button>
+            <button type="button" role="menuitem" id="btnMenuClearAll">Clear All &amp; Refresh</button>
+          </div>
         </div>
+      </div>
+    </header>
+
+    <!-- ===== ALWAYS-VISIBLE TOOLBAR (Desktop row / Mobile 5x2 grid) ===== -->
+    <div class="toolbar" role="toolbar" aria-label="Document actions">
+      <div class="tb-group">
+        <button type="button" class="tb" id="btnUpload" title="Open PDF files">
+          <svg class="i"><use href="#i-folder"/></svg><span>Open</span>
+        </button>
+        <button type="button" class="tb" id="btnUploadImage" title="Convert Image to PDF">
+          <svg class="i"><use href="#i-image"/></svg><span>Image</span>
+        </button>
+        <button type="button" class="tb" id="btnOpenCamera" title="Scan with Camera">
+          <svg class="i"><use href="#i-camera"/></svg><span>Scan</span>
+        </button>
+      </div>
+
+      <div class="tb-sep"></div>
+
+      <div class="tb-group">
+        <button type="button" class="tb doc-action" id="btnRename" aria-disabled="true" title="Rename selected PDF (F2)">
+          <svg class="i"><use href="#i-rename"/></svg><span>Rename</span>
+        </button>
+        <button type="button" class="tb doc-action" id="btnRotate" aria-disabled="true" title="Rotate 90° clockwise">
+          <svg class="i"><use href="#i-rotate"/></svg><span>Rotate</span>
+        </button>
+        <button type="button" class="tb doc-action" id="btnSplit" aria-disabled="true" title="Split PDF by page ranges">
+          <svg class="i"><use href="#i-split"/></svg><span>Split</span>
+        </button>
+        <button type="button" class="tb doc-action" id="btnMerge" aria-disabled="true" title="Merge 2+ selected PDFs in list order">
+          <svg class="i"><use href="#i-merge"/></svg><span>Merge</span>
+        </button>
+        <button type="button" class="tb doc-action" id="btnShowProtect" aria-disabled="true" title="Password-protect PDF with AES-256">
+          <svg class="i"><use href="#i-lock"/></svg><span>Protect</span>
+        </button>
+      </div>
+
+      <div class="tb-sep"></div>
+
+      <div class="tb-group">
+        <button type="button" class="tb tb-primary doc-action" id="btnSave" aria-disabled="true" title="Save active PDF">
+          <svg class="i"><use href="#i-save"/></svg><span>Save</span>
+        </button>
+        <button type="button" class="tb doc-action" id="btnPrint" aria-disabled="true" title="Print active PDF">
+          <svg class="i"><use href="#i-print"/></svg><span>Print</span>
+        </button>
+      </div>
+
+      <div class="tb-spacer"></div>
+
+      <div class="view-controls d-only" id="viewControls" hidden>
+        <div class="seg" aria-label="Zoom controls">
+          <button type="button" id="btnZoomOut" aria-label="Zoom out" title="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
+          <span class="zoom" id="lblZoom">100%</span>
+          <button type="button" id="btnZoomIn" aria-label="Zoom in" title="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
+        </div>
+        <button type="button" class="tb" id="btnFitWidth" title="Fit width">Fit</button>
+        <span class="pager" id="lblPageCountWrap"><b id="lblPageCount">0</b> pp</span>
+      </div>
     </div>
 
+    <!-- ===== WORKSPACE (Sidebar + Main Stage) ===== -->
+    <div class="workspace" id="workspace">
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
+      <button type="button" class="sb-collapse-btn d-only" id="btnCollapseSidebar" aria-label="Toggle documents sidebar" title="Toggle sidebar">
+        <svg class="i"><use href="#i-chevron-left"/></svg>
+      </button>
 
-    <div id="btnWrap">
-        <div id="btnFlasher">^</div>
-        <!--<div id="btnFlasher" onclick="Animations.ShowButtonsWrap()">^</div>-->
-        <input id="btnRename" type="button" value="Rename" />
-        <input id="btnRotate" type="button" value="Rotate" />
-        <input id="btnSplit" type="button" value="Split" />
-        <input id="btnMerge" type="button" value="Merge" />
-        <input id="btnShowProtect" type="button" value="Protect" />
-        <input id="btnSave" type="button" value="Save" />
-        <input id="btnPrint" type="button" value="Print" />
+      <aside class="sidebar" id="sidebar" aria-label="Documents">
+        <div class="sb-head">
+          <input type="checkbox" class="check" id="chkSelectAll" aria-label="Select all documents" title="Select all" />
+          <div class="sb-title">Documents <span class="count" id="docCount">0</span></div>
+          <button type="button" class="sb-zip" id="btnSaveAll" aria-disabled="true" title="Download all documents as ZIP">
+            <svg class="i"><use href="#i-zip"/></svg><span>Save All</span>
+          </button>
+          <button type="button" class="drawer-close m-only" id="btnCloseDrawer" aria-label="Close documents drawer">
+            <svg class="i"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <div id="fileExplorer">
+          <div id="myFiles" class="filelist" role="list" aria-label="PDF file queue"></div>
+          <div id="sbEmptyHint" class="sb-empty-hint">
+            No documents yet.<br />Drop PDFs here or click <strong>Open</strong>.
+          </div>
+        </div>
+
+        <div class="sb-foot">
+          <button type="button" class="dropstrip" id="btnSidebarOpen">
+            <svg class="i"><use href="#i-plus"/></svg>Drop or Open PDFs
+          </button>
+        </div>
+      </aside>
+
+      <main class="stage" id="pdfWrap">
+        <!-- Active document stage label -->
+        <div class="stage-label" id="stageLabel" hidden>
+          <svg class="i"><use href="#i-doc"/></svg>
+          <span class="trunc" id="stageFileName"></span>
+          <span>·</span>
+          <span id="stagePageInfo"></span>
+        </div>
+
+        <!-- Inviting Empty State -->
+        <section class="empty" id="emptyState" aria-label="Get started">
+          <div class="drop-art" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M16 10h22l12 12v32a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill="var(--logo-sheet,#F1F3F7)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <path d="M38 10l12 12H41a3 3 0 0 1-3-3z" fill="var(--accent)"/>
+              <circle cx="45" cy="45" r="11" fill="var(--accent)"/>
+              <path d="M45 50V40m0 0-4 4m4-4 4 4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2>Drop PDFs here to start</h2>
+          <p class="sub"><b>100% in your browser</b> — your files never leave your device. No uploads, no accounts, no ads, 0 trackers.</p>
+          <div class="cta">
+            <button type="button" class="btn-cta primary" id="btnEmptyOpen">
+              <svg class="i"><use href="#i-folder"/></svg>Open PDF Files
+            </button>
+            <button type="button" class="btn-cta secondary" id="btnEmptyImage">
+              <svg class="i"><use href="#i-image"/></svg>Image to PDF
+            </button>
+            <button type="button" class="btn-cta secondary" id="btnEmptyScan">
+              <svg class="i"><use href="#i-camera"/></svg>Scan with Camera
+            </button>
+          </div>
+          <div class="feat-strip">
+            <span>Merge</span>
+            <span>Split</span>
+            <span>Rotate</span>
+            <span>AES-256 Protect</span>
+            <span>Client-Side ZIP</span>
+          </div>
+          <div class="empty-hint">or paste a PDF with <kbd>Ctrl</kbd> + <kbd>V</kbd></div>
+        </section>
+
+        <!-- Active PDF Viewer -->
+        <div id="pdfViewer" hidden></div>
+
+        <!-- In-app Resource Viewer (About / Privacy / Terms / Instructions) -->
+        <div id="iframeWrap" hidden>
+          <div class="iframe-bar">
+            <strong id="iframeTitle">PDF Master</strong>
+            <button type="button" class="btn" id="btnCloseIframe">
+              <svg class="i"><use href="#i-x"/></svg>Back to Workspace
+            </button>
+          </div>
+          <iframe id="iframe_main" title="PDF Master Information"></iframe>
+        </div>
+      </main>
     </div>
+  </div>
 
+  <!-- Full-window OS File Drop Overlay -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <svg class="i" style="width:40px;height:40px;color:var(--accent-text)"><use href="#i-folder"/></svg>
+      <h3>Drop to add PDFs</h3>
+      <p>Files stay 100% local in your browser</p>
+    </div>
+  </div>
 
+  <!-- Loading Overlay -->
+  <div id="loading" role="status" aria-live="polite">
+    <div class="loader-pill">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="loadingText">Processing locally…</span>
+    </div>
+  </div>
 
-
-
-    <div id="pnlProtector">
-        <h3>Create a password for your PDF document:</h3>
-        <div><input id="txtPassword" type="password" placeholder="Password" /></div>
-        <div><input id="txtPassword2" type="password" placeholder="Repeat Password" /></div>
+  <!-- ===== PROTECT PDF (AES-256) MODAL ===== -->
+  <div class="backdrop" id="modalProtect" role="dialog" aria-modal="true" aria-labelledby="protectTitle">
+    <div class="modal">
+      <div class="m-head">
+        <div class="m-badge"><svg class="i"><use href="#i-lock"/></svg></div>
         <div>
-            <input id="btnCancelProtect" type="button" value="Cancel" />
-            <input id="btnProtect" type="button" value="Protect PDF" />
+          <h2 id="protectTitle">Protect PDF (AES-256)</h2>
+          <p><svg class="i"><use href="#i-shield"/></svg>Encrypted locally in your browser</p>
         </div>
+        <button type="button" class="m-close" id="btnCancelProtectX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="m-file">
+        <span class="tag">PDF</span>
+        <span class="trunc" id="protectFileName">Document.pdf</span>
+        <span class="meta" id="protectFileMeta"></span>
+      </div>
+
+      <div class="m-body">
+        <div class="field">
+          <label for="txtPassword">Password</label>
+          <div class="pw">
+            <input id="txtPassword" type="password" autocomplete="new-password" placeholder="Enter a strong password" />
+            <button type="button" class="eye" id="btnTogglePw1" aria-label="Show password" aria-pressed="false">
+              <svg class="i"><use href="#i-eye"/></svg>
+            </button>
+          </div>
+          <div class="strength" aria-live="polite">
+            <div class="bars" id="pwStrengthBars"><i></i><i></i><i></i><i></i></div>
+            <span id="pwStrengthLabel">Enter password</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="txtPassword2">Confirm password</label>
+          <div class="pw">
+            <input id="txtPassword2" type="password" autocomplete="new-password" placeholder="Re-enter password" />
+            <button type="button" class="eye" id="btnTogglePw2" aria-label="Show password" aria-pressed="false">
+              <svg class="i"><use href="#i-eye"/></svg>
+            </button>
+          </div>
+          <div class="match" id="pwMatchMsg" aria-live="polite"></div>
+          <div class="field-error" id="protectError" role="alert"></div>
+        </div>
+
+        <fieldset class="perms">
+          <legend>Document permissions</legend>
+          <label class="perm">
+            <input type="checkbox" class="check" id="permPrint" checked />
+            <span class="pt">
+              <b>Allow printing</b>
+              <small>Readers can print this document</small>
+            </span>
+          </label>
+          <label class="perm">
+            <input type="checkbox" class="check" id="permCopy" />
+            <span class="pt">
+              <b>Allow copying text &amp; images</b>
+              <small>Readers can copy text or graphics to the clipboard</small>
+            </span>
+          </label>
+          <label class="perm">
+            <input type="checkbox" class="check" id="permModify" />
+            <span class="pt">
+              <b>Allow modifying / annotating</b>
+              <small>Readers can edit pages, fill forms, or add comments</small>
+            </span>
+          </label>
+        </fieldset>
+        <p class="perm-note">Unchecked actions are restricted by the PDF's permission flags. Keep a copy of your password — it can't be recovered.</p>
+      </div>
+
+      <div class="m-foot">
+        <button type="button" class="btn-ghost" id="btnCancelProtect">Cancel</button>
+        <button type="button" class="btn-cta primary" id="btnProtect">
+          <svg class="i"><use href="#i-lock"/></svg>Encrypt &amp; Save
+        </button>
+      </div>
     </div>
+  </div>
 
-
-    <div id="pnlSplit">
-        <h3>Enter the page numbers you wish to split off into separate documents/files.</h3>
-        <p>Page Count: <span id="lblPageCount"></span></p>
-
-        <div class="splitBtnWrap">
-            <input id="btnBurst" type="button" value="All Pages" />
-            <input id="btnEven" type="button" value="Even Pages" />
-            <input id="btnOdd" type="button" value="Odd Pages" />
-        </div>
-
-        <div><input id="txtSplitPages" type="text" placeholder="Example: 1-3, 4, 5-7, 9-10" /></div>
-
+  <!-- ===== SPLIT PDF MODAL ===== -->
+  <div class="backdrop" id="modalSplit" role="dialog" aria-modal="true" aria-labelledby="splitTitle">
+    <div class="modal">
+      <div class="m-head">
+        <div class="m-badge"><svg class="i"><use href="#i-split"/></svg></div>
         <div>
-            <input id="btnCancelSplit" type="button" value="Cancel" />
-            <input id="btnSplitPdf" type="button" value="Split PDF" />
+          <h2 id="splitTitle">Split PDF</h2>
+          <p><svg class="i"><use href="#i-shield"/></svg>Extract page ranges into separate PDFs</p>
         </div>
-        <p>(Only the first selected document will be split.)</p>
+        <button type="button" class="m-close" id="btnCancelSplitX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="m-file">
+        <span class="tag">PDF</span>
+        <span class="trunc" id="splitFileName">Document.pdf</span>
+        <span class="meta" id="splitPageMeta">0 pages</span>
+      </div>
+
+      <div class="m-body">
+        <div class="preset-row">
+          <button type="button" class="preset-btn" id="btnBurst">All Pages</button>
+          <button type="button" class="preset-btn" id="btnEven">Even Pages</button>
+          <button type="button" class="preset-btn" id="btnOdd">Odd Pages</button>
+        </div>
+
+        <div class="field">
+          <label for="txtSplitPages">Page ranges</label>
+          <input id="txtSplitPages" class="text-input" type="text" placeholder="Example: 1-3, 4, 5-7" />
+          <div class="field-error" id="splitError" role="alert"></div>
+        </div>
+        <p class="perm-note">Only the currently active document will be split. Each range becomes a new PDF in your sidebar.</p>
+      </div>
+
+      <div class="m-foot">
+        <button type="button" class="btn-ghost" id="btnCancelSplit">Cancel</button>
+        <button type="button" class="btn-cta primary" id="btnSplitPdf">
+          <svg class="i"><use href="#i-split"/></svg>Split PDF
+        </button>
+      </div>
     </div>
+  </div>
 
-    <div id="cameraWrap">
-        <div id="pnlCamera">
-            <div id="btnFlash"></div>
-            <video id="vidCam">
-                Video not working.
-            </video>
-            <div class="cameraBtnWrapper">
-                <button id="btnCancelScan">Cancel</button>
-                <button id="btnCapture">Capture</button>
-                <!--<button id="btnZoomIn">Zoom In</button>
-                <button id="btnZoomOut">Zoom Out</button>-->
-            </div>
+  <!-- ===== RENAME MODAL ===== -->
+  <div class="backdrop" id="modalRename" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+    <div class="modal">
+      <div class="m-head">
+        <div class="m-badge"><svg class="i"><use href="#i-rename"/></svg></div>
+        <div>
+          <h2 id="renameTitle">Rename Document</h2>
+          <p id="renameSubtitle">Enter a new filename (.pdf added automatically)</p>
         </div>
+        <button type="button" class="m-close" id="btnCancelRenameX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
 
-        <canvas id="canvas"></canvas>
-
-        <div id="pnlImageDisplay">
-            <img id="imgPreview" alt="Image Preview" />
-            <div id="imgBtns">
-                <button id="btnRetake">New</button>
-                <button id="btnSaveImg">Save as PDF</button>
-            </div>
+      <div class="m-body">
+        <div class="field">
+          <label for="txtRenameInput">File name</label>
+          <input id="txtRenameInput" class="text-input" type="text" placeholder="Document name" />
+          <div class="field-error" id="renameError" role="alert"></div>
         </div>
+      </div>
+
+      <div class="m-foot">
+        <button type="button" class="btn-ghost" id="btnCancelRename">Cancel</button>
+        <button type="button" class="btn-cta primary" id="btnConfirmRename">Rename</button>
+      </div>
     </div>
+  </div>
 
-    <input id="ActivePdfExistsInDB" type="hidden" />
-    <input id="ActiveUUID" type="hidden" />
-    <input id="FileUrl" type="hidden" />
-    <input id="RotationDeg" type="hidden" />
-    <input id="ActiveFileName" type="hidden" />
-    <input id="PageCount" type="hidden" />
-    <input id="SessionId" type="hidden" />
-    <input id="ReorderActive" type="hidden" value="false" />
-    <input id="AppInstalled" type="hidden" value="false" />
-    <input id="InstallPrompted" type="hidden" value="false" />
+  <!-- ===== INSTALL APP HELPER MODAL ===== -->
+  <div class="backdrop" id="modalInstall" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="modal">
+      <div class="m-head">
+        <div class="m-badge"><svg class="i"><use href="#i-install"/></svg></div>
+        <div>
+          <h2 id="installTitle">Install PDF Master</h2>
+          <p><svg class="i"><use href="#i-shield"/></svg>Works offline · No App Store required</p>
+        </div>
+        <button type="button" class="m-close" id="btnCloseInstallX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
 
-    <script src="/scripts/main.js"></script>
-    <script src="/scripts/menu.js"></script>
-    <script src="/scripts/animations.js"></script>
-    <script src="/scripts/camera_class.js"></script>
-    <script src="/scripts/camera.js"></script>
-    <script src="/scripts/imageHelper.js"></script>
-    <script src="/scripts/startup.js"></script>
-    <script src="/scripts/pwa-installer.js"></script>
+      <div class="m-body">
+        <div class="install-steps">
+          <div class="install-card">
+            <h3>iPhone &amp; iPad (Safari)</h3>
+            <ol>
+              <li>Tap the <strong>Share</strong> button in Safari's bottom bar.</li>
+              <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+              <li>Tap <strong>Add</strong> — PDF Master opens like a native app.</li>
+            </ol>
+          </div>
+          <div class="install-card">
+            <h3>Desktop &amp; Android (Chrome / Edge)</h3>
+            <ol>
+              <li>Click the <strong>Install</strong> icon in the address bar (or open the <strong>⋮</strong> menu).</li>
+              <li>Select <strong>Install PDF Master</strong> and confirm.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-foot">
+        <button type="button" class="btn-cta primary" id="btnCloseInstall">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ERROR LOG MODAL ===== -->
+  <div class="backdrop" id="modalErrors" role="dialog" aria-modal="true" aria-labelledby="errorsTitle">
+    <div class="modal">
+      <div class="m-head">
+        <div class="m-badge"><svg class="i"><use href="#i-alert"/></svg></div>
+        <div>
+          <h2 id="errorsTitle">Local Error Log</h2>
+          <p>Stored only on your device</p>
+        </div>
+        <button type="button" class="m-close" id="btnCloseErrorsX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="m-body">
+        <div class="error-list" id="errorLogContent">No errors recorded.</div>
+      </div>
+
+      <div class="m-foot">
+        <button type="button" class="btn-ghost" id="btnCloseErrors">Close</button>
+        <button type="button" class="btn-cta primary" id="btnDownloadErrorLog">Download Log (.txt)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CAMERA SCAN MODAL ===== -->
+  <div id="cameraWrap">
+    <div id="pnlCamera">
+      <div id="btnFlash" title="Toggle flash"></div>
+      <video id="vidCam" autoplay playsinline>Video not working.</video>
+      <div class="cameraBtnWrapper">
+        <button type="button" id="btnCancelScan">Cancel</button>
+        <button type="button" id="btnCapture">Capture</button>
+      </div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div id="pnlImageDisplay">
+      <img id="imgPreview" alt="Image Preview" />
+      <div id="imgBtns">
+        <button type="button" id="btnRetake">Retake</button>
+        <button type="button" id="btnSaveImg">Save as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input + state fields -->
+  <input id="fileUploader" class="hidden" type="file" accept=".pdf,application/pdf" multiple />
+  <input id="ActivePdfExistsInDB" type="hidden" />
+  <input id="ActiveUUID" type="hidden" />
+  <input id="FileUrl" type="hidden" />
+  <input id="RotationDeg" type="hidden" />
+  <input id="ActiveFileName" type="hidden" />
+  <input id="PageCount" type="hidden" />
+  <input id="SessionId" type="hidden" />
+
+  <!-- Truncated Filename Tooltip -->
+  <div class="tip" id="filenameTip" role="tooltip"></div>
+
+  <!-- Frosted Toast Stack -->
+  <div class="toasts" id="toastStack" role="status" aria-live="polite"></div>
+
+  <script src="/scripts/error-helper.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/camera_class.js"></script>
+  <script src="/scripts/camera.js"></script>
+  <script src="/scripts/imageHelper.js"></script>
+  <script src="/scripts/pwa-installer.js"></script>
+  <script src="/scripts/startup.js"></script>
 </body>
 </html>

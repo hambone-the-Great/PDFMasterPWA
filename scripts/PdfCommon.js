@@ -1,4 +1,4 @@
-﻿class PdfCarrier {
+class PdfCarrier {
 
     constructor() {
         //console.log("Initiating new instance of PdfCarrier class.");
@@ -33,6 +33,7 @@ class PDF {
     FileSize = 0;
     OrderIndex = 0;
     Uploaded = false;
+    IsProtected = false;
 
     static async GetBase64Url(_pdf) {        
         if (!_pdf) { console.log("PDF cannot be null."); return; }
@@ -47,7 +48,7 @@ class PDF {
         }
         catch (error) {
             PDFMaster.LogError(error);
-            alert("ERROR! " + error);
+            NotifyToast("error", "PDF Error", String(error));
         }
 
         return _pdf.Base64Url;
@@ -103,7 +104,7 @@ const GetImageData = (file) => new Promise((resolve, reject) => {
 
 const Base64ToObjectUrl = (b64Data, contentType = 'application/pdf', sliceSize = 512) => {
 
-    if (!b64Data) { alert("Cannot convert Base64 string to Object URL. The Base64 string is null."); return; }
+    if (!b64Data) { NotifyToast("error", "Invalid PDF data", "Cannot convert Base64 string to Object URL."); return; }
 
     if (b64Data.includes("data:application/pdf;base64")) {
         b64Data = b64Data.replace("data:application/pdf;base64,", "");
@@ -131,7 +132,7 @@ const Base64ToObjectUrl = (b64Data, contentType = 'application/pdf', sliceSize =
 
 const DataUrlToFile = (dataUrl, filename) => {
 
-    if (!dataUrl) { alert("Cannot convert Data URL to File. The Data URL is null."); return; }
+    if (!dataUrl) { NotifyToast("error", "Invalid file data", "Cannot convert Data URL to File."); return; }
 
     if (dataUrl.includes("data:application/pdf;base64")) {
         dataUrl = dataUrl.replace("data:application/pdf;base64,", "");
@@ -144,4 +145,44 @@ const DataUrlToFile = (dataUrl, filename) => {
 
     return new File([u8arr], filename, { type: mime });
 
+}
+
+/*
+ * File-name helpers (single source of truth for PDF names).
+ * Records may store a name with or without ".pdf" (uploads keep ".pdf"; camera/image
+ * imports and older renames did not), so everything that shows or saves a name goes
+ * through these helpers.
+ */
+const PdfName = {
+    // "Lease.pdf" -> "Lease"; leaves names without the extension unchanged.
+    Base(name) {
+        return String(name == null ? "" : name).trim().replace(/\.pdf$/i, "").trim();
+    },
+
+    // Cleans user-entered text: strips paths/invalid filename characters and control
+    // characters, collapses whitespace, and removes trailing dots/spaces.
+    Clean(input) {
+        let n = String(input == null ? "" : input);
+        n = n.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, "_");
+        n = n.replace(/\s+/g, " ").trim();
+        n = n.replace(/\.pdf$/i, "");          // extension is added back by WithExtension
+        n = n.replace(/[.\s]+$/g, "").trim();
+        return n;
+    },
+
+    // Returns a safe download/zip-entry name that always ends in ".pdf".
+    WithExtension(name, fallback = "Document") {
+        let base = PdfName.Base(name).replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, "_").replace(/[.\s]+$/g, "").trim();
+        if (!base) base = fallback;
+        return base + ".pdf";
+    }
+};
+
+
+function NotifyToast(kind, title, detail, opts) {
+    if (window.Toast && typeof window.Toast.show === "function") {
+        window.Toast.show(kind, title, detail, opts);
+    } else {
+        console.log("[" + kind + "] " + title + (detail ? " — " + detail : ""));
+    }
 }

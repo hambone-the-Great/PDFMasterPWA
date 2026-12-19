@@ -2,18 +2,28 @@
   "lang": "en-us",
   "name": "PDF Master Web App",
   "short_name": "PDF Master",
-  "description": "PDF Master Web App by Schuff Software Company; a PDF manipulation program that allows you to create, split, merge, rotate, and password protect PDF files.",
+  "description": "A free, private PDF studio that runs 100% in your browser. Merge, split, rotate, scan and AES-256 protect PDFs — your files never leave your device.",
   "start_url": "/",
-  "background_color": "#ffffff",
-  "theme_color": "#8b0000",
+  "background_color": "#0B0E14",
+  "theme_color": "#121620",
   "orientation": "any",
   "display": "standalone",
-  "categories": [ "office", "productivity", "work", "utilities" ],
+  "categories": [
+    "office",
+    "productivity",
+    "work",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/images/pdf-master-512.png",
       "type": "image/png",
       "sizes": "512x512"
+    },
+    {
+      "src": "/images/pdf-master-mark.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
     }
   ],
   "screenshots": [

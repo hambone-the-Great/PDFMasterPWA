@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "pdf-master-cache-v3";
+const CACHE_NAME = "pdf-master-cache-v5";
 
 console.log("Service worker started.");
 
@@ -46,6 +46,8 @@ self.addEventListener('install', event => {
             "/images/pdf-icon.png",
             "/images/pdf-master.png",
             "/images/pdf-master-512.png",
+            "/images/pdf-master-mark.svg",
+            "/images/og-share-card.png",
             "/images/pdf-merge-icon.ico",
             "/images/pdf-protect-icon.ico",
             "/images/pdf-protect-logo.png",

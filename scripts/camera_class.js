@@ -1,4 +1,4 @@
-﻿/***********************************************
+/***********************************************
  *  PDF Master PWA
  *  camera_class.js
  *  Marcus Schuff dba Schuff Software Company
@@ -88,13 +88,13 @@ class Cam {
 
             let pdfHelper = new PdfLibHelper(); 
 
-            let file = DataUrlToFile(this.Base64Img, "PDF from Picture"); 
+            let file = DataUrlToFile(this.Base64Img, "Scanned_Document.png"); 
 
             let pdf = await pdfHelper.ImageToPdf(file);
 
             if (!pdf) throw new Error("PDF not created from picture.");
 
-            pdf.Name = file.name.substring(0, file.name.lastIndexOf("."));
+            pdf.Name = PdfName.WithExtension("Scanned_Document");
 
             pdf.SessionId = PageUI.SessionId;
 
@@ -110,7 +110,7 @@ class Cam {
         catch (error) {
             PDFMaster.LogError(error);
             console.log(error);
-            alert("Sorry, this picture could not be converted to a PDF.");
+            NotifyToast("error", "Scan failed", "Sorry, this picture could not be converted to a PDF.");
             return null;
         }
     }
@@ -164,6 +164,7 @@ class Cam {
             }
         }
 
+        if (!track) { NotifyToast("error", "Camera unavailable", "Could not access the camera on this device."); return; }
         if (track.getCapabilities) {
             this.Capabilities = track.getCapabilities();
         }
@@ -172,7 +173,7 @@ class Cam {
             this.Settings = track.getSettings();
         }
 
-        Animations.CenterElement(this.Video);
+        
         this.Video.srcObject = this.Stream;
         this.Video.play();            
         this.Streaming = true;
@@ -219,6 +220,7 @@ class Cam {
 
     Close_Stream() {
 
+        if (!this.Stream) return;
         this.Stream.getTracks().forEach((track) => {
             track.enabled = false;
             track.stop();
@@ -247,4 +249,3 @@ class Cam {
     }
 
 } 
-

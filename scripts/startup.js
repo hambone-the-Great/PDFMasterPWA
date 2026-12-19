@@ -1,183 +1,209 @@
-﻿
-
-/******************************** Begin Event Listeners ************************************************************/
-
-PageUI.BtnReorder.addEventListener("click", PageUI.BtnReorder_Click); 
-
-PageUI.BtnShowExplorer.addEventListener("click", Animations.ShowMobileFileExp);
-
-PageUI.BtnPnlFlasher.addEventListener("click", Animations.ShowSidePanel);
-
-//PageUI.BtnFlasher.addEventListener("click", Animations.ShowButtonsWrap);
-
-PageUI.BtnFlasher.addEventListener("click", Animations.ToggleButtonsWrap);
-
-PageUI.BtnRename.addEventListener("click", PageUI.BtnRename_Click);
-
-PageUI.BtnDelete.addEventListener("click", PageUI.BtnDelete_Click);
-
-PageUI.BtnSelectAll.addEventListener("click", PageUI.SelectAllDocuments);
-
-PageUI.BtnRefresh.addEventListener("click", PageUI.RefreshPage);
-
-PageUI.BtnRotate.addEventListener("click", PageUI.BtnRotate_Click);
-
-PageUI.BtnSplit.addEventListener("click", PageUI.ShowSplitForm);
-
-PageUI.BtnMerge.addEventListener("click", PageUI.BtnMerge_Click);
-
-PageUI.BtnViewErrors.addEventListener("click", PageUI.BtnViewErrors_Click);
-
-PageUI.BtnSave.addEventListener("click", (e) => {
-    PDFMaster.Download(PageUI.FileUrl, PageUI.ActiveFileName);
-});
-
-PageUI.BtnSaveAll.addEventListener("click", PageUI.BtnSaveAll_Click);
-
-PageUI.UploadControl.addEventListener("change", (evt) => {
-    PageUI.FileSelect_Change(evt.target.files);
-});
-
-PageUI.BtnUpload.addEventListener("click", (evt) => {
-    PageUI.UploadControl.click();
-});
-
-PageUI.FileExplorer.addEventListener("selectstart", (e) => {
-    e.preventDefault();
-    if (window.getSelection) { window.getSelection().removeAllRanges(); }
-    else if (document.selection) { document.selection.empty(); }
-});
-
-PageUI.BtnCancelProtect.addEventListener("click", PageUI.HideProtectorForm);
-
-PageUI.BtnProtect.addEventListener("click", PageUI.BtnProtect_Click);
-
-PageUI.BtnShowProtect.addEventListener("click", PageUI.ShowProtectorForm);
-
-PageUI.BtnBurstPages.addEventListener("click", PageUI.Split_BurstPages);
-
-PageUI.BtnEvenPages.addEventListener("click", PageUI.Split_EvenPages);
-
-PageUI.BtnOddPages.addEventListener("click", PageUI.Split_OddPages);
-
-PageUI.BtnPrint.addEventListener("click", PageUI.BtnPrint_Click);
-
-PageUI.BtnCancelSplit.addEventListener("click", PageUI.HideSplitForm);
-
-PageUI.BtnSplit2.addEventListener("click", PageUI.BtnSplitPdf_Click);
-
-PageUI.FileExplorer.addEventListener("dragover", PageUI.Drag_Over);
-
-PageUI.FileExplorer.addEventListener("drop", PageUI.Drag_Drop);
-
-PageUI.BtnInstallApp.addEventListener("click", PageUI.RequestInstall); 
-
-//PageUI.FileExplorerContainer.addEventListener("resize", (e) => {
-//    console.log(e);
-//});
-
-PageUI.FileExplorerContainer.addEventListener("scroll", (e) => {
-
-    //console.log("scrolling " + PageUI.FileExplorerContainer.scrollTop); 
-    //console.log("scrolling " + PageUI.FileExplorerContainer.scrollLeft);     
-
-    PageUI.ButtonsWrap.style.opacity = "0.4";
-
-    setTimeout(() => {
-        PageUI.ButtonsWrap.style.opacity = "1";
-    }, 200);
-});
-
-
-/*********************************** Begin Submenu Event Listeners ******************************************/
-
-let submenus = document.querySelectorAll(".has_submenu");
-let nav = document.querySelector("nav");
-let navLinks = nav.querySelectorAll("a");
-
-submenus.forEach((menu) => {
-    menu.addEventListener("click", PageUI.MenuUI.ShowSubMenu);
-    menu.addEventListener("mouseleave", PageUI.MenuUI.HideSubMenu);
-});
-
-navLinks.forEach((link) => {
-    if (link.href) {
-        link.addEventListener("click", PageUI.LoadLocalResource);
-    }
-});
-
-
-/********************************** Begin window event listeners *********************************************/
-
-//window.addEventListener("deviceorientation", (e) => {
-//    console.log("orientation changing");
-//    console.log(e);
-//    console.log(this);
-//    //let height = (window.innerHeight - PageUI.NavBar.offsetHeight) + "px";
-//    //PageUI.PdfWrap.style.height = height;
-//    //PageUI.FileExplorerContainer.style.height = height;
-//});
-
-//window.addEventListener("devicemotion", (e) => {
-//    console.log("motion detected");
-//    //console.log(e);
-//    //console.log(this);
-//});
-
-window.addEventListener("resize", (e) => {
-
-    //PageUI.ButtonsWrap; 
-
-    Animations.CenterElementHorizontal(PageUI.BtnFlasher); //center the flasher button
-    //Animations.CenterElementVertical(PageUI.BtnShowExplorer); //center the show explorer button
-    Animations.ForceElementToBottom(PageUI.ButtonsWrap); //force the flasher button to the bottom of the screen
-}); 
-
-window.addEventListener("resize", (e) => {
-    let height = (window.innerHeight - PageUI.NavBar.offsetHeight) + "px";
-    PageUI.PdfWrap.style.height = height;
-    PageUI.FileExplorerContainer.style.height = height;
-});
-
-window.addEventListener("load", (e) => {
-
-    let height = (window.innerHeight - PageUI.NavBar.offsetHeight) + "px";
-    PageUI.PdfWrap.style.height = height;
-    PageUI.FileExplorerContainer.style.height = height;
-
-    PageUI.LoadingPanel.style.display = "block";
-
-    // Local browser id only (there is no server session any more).
-    PageUI.SessionId = window.sessionStorage.getItem("SessionId") || crypto.randomUUID();
-    window.sessionStorage.setItem("SessionId", PageUI.SessionId);
-
-    Animations.CenterElementHorizontal(PageUI.BtnFlasher); //center the flasher button
-    Animations.CenterElementVertical(PageUI.BtnShowExplorer); //center the show explorer button
-    //Animations.CenterElementHorizontal(PageUI.ButtonsWrap);
-
-    
-
-    //Camera.SetUpCamera(); 
-
-
-    setTimeout(() => {
-
-        PageUI.PageUI_Load(); //moved this down here to give time for the PDFMaster class to connect to IndexDB. 
-
-        PageUI.HideLoadingPanel();
-
-        Animations.ScrollBtnWrapRight();
-
-        setTimeout(() => {
-
-            Animations.SidePanelHeight = PageUI.SidePanel.offsetHeight;
-            Animations.HideButtonsWrap();
-
-        }, 1000);
-
-    }, 200);
-
-
-});
-
-
+/***********************************************
+ *  PDF Master PWA — Startup & Event Wiring
+ ***********************************************/
+
+"use strict";
+
+(function () {
+    const $ = (id) => document.getElementById(id);
+
+    // Init theme & sidebar collapse state
+    PageUI.InitTheme();
+    PageUI.InitSidebarState();
+
+    // Brand home link closes resource iframe
+    $("btnBrandHome").addEventListener("click", (e) => {
+        e.preventDefault();
+        PageUI.CloseResourceIframe();
+    });
+
+    // Theme toggle
+    $("btnTheme").addEventListener("click", () => PageUI.ToggleTheme());
+
+    // Desktop & Mobile Menu
+    $("btnMenu").addEventListener("click", (e) => { e.stopPropagation(); PageUI.ToggleMenu($("btnMenu")); });
+    $("btnMenuM").addEventListener("click", (e) => { e.stopPropagation(); PageUI.ToggleMenu($("btnMenuM")); });
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest(".menu-wrap")) PageUI.CloseMenu();
+    });
+
+    // Install triggers
+    $("btnInstallApp").addEventListener("click", () => PageUI.RequestInstall());
+    $("menuInstallBtn").addEventListener("click", () => PageUI.RequestInstall());
+
+    // Sidebar collapse & mobile drawer
+    $("btnCollapseSidebar").addEventListener("click", () => PageUI.ToggleSidebarCollapse());
+    $("btnFiles").addEventListener("click", () => PageUI.OpenDrawer());
+    $("btnCloseDrawer").addEventListener("click", () => PageUI.CloseDrawer());
+    $("drawerBackdrop").addEventListener("click", () => PageUI.CloseDrawer());
+
+    // Swipe-left to close mobile drawer
+    let touchStartX = null;
+    $("sidebar").addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    $("sidebar").addEventListener("touchend", (e) => {
+        if (touchStartX !== null && e.changedTouches && e.changedTouches.length === 1) {
+            if (touchStartX - e.changedTouches[0].clientX > 55) PageUI.CloseDrawer();
+        }
+        touchStartX = null;
+    }, { passive: true });
+
+    // File open triggers
+    const openPicker = () => $("fileUploader").click();
+    $("btnUpload").addEventListener("click", openPicker);
+    $("btnEmptyOpen").addEventListener("click", openPicker);
+    $("btnSidebarOpen").addEventListener("click", openPicker);
+    $("fileUploader").addEventListener("change", (e) => PageUI.FileSelect_Change(e.target.files));
+
+    // Image to PDF triggers
+    $("btnUploadImage").addEventListener("click", () => ImageHelper.Upload_Click());
+    $("btnEmptyImage").addEventListener("click", () => ImageHelper.Upload_Click());
+
+    // Document action buttons
+    $("btnRename").addEventListener("click", () => PageUI.BtnRename_Click());
+    $("btnRotate").addEventListener("click", () => PageUI.BtnRotate_Click());
+    $("btnSplit").addEventListener("click", () => PageUI.ShowSplitForm());
+    $("btnMerge").addEventListener("click", () => PageUI.BtnMerge_Click());
+    $("btnShowProtect").addEventListener("click", () => PageUI.ShowProtectorForm());
+    $("btnSave").addEventListener("click", () => PageUI.BtnSave_Click());
+    $("btnSaveAll").addEventListener("click", () => PageUI.BtnSaveAll_Click());
+    $("btnPrint").addEventListener("click", () => PageUI.BtnPrint_Click());
+    $("chkSelectAll").addEventListener("change", () => PageUI.ToggleSelectAll());
+
+    // Zoom controls
+    $("btnZoomOut").addEventListener("click", () => PageUI.SetZoom(PageUI._zoomPct - 10));
+    $("btnZoomIn").addEventListener("click", () => PageUI.SetZoom(PageUI._zoomPct + 10));
+    $("btnFitWidth").addEventListener("click", () => PageUI.SetZoom(100));
+
+    // Menu actions
+    document.querySelectorAll(".resource-link").forEach((link) => {
+        link.addEventListener("click", (e) => PageUI.LoadLocalResource(e));
+    });
+    $("btnCloseIframe").addEventListener("click", () => PageUI.CloseResourceIframe());
+    $("btnShare").addEventListener("click", () => PageUI.Share_Document());
+    $("btnViewErrors").addEventListener("click", () => PageUI.BtnViewErrors_Click());
+    $("btnMenuRefresh").addEventListener("click", () => PageUI.RefreshPage());
+    $("btnMenuClearCache").addEventListener("click", () => PageUI.ClearCache());
+    $("btnMenuClearData").addEventListener("click", () => PageUI.ClearData());
+    $("btnMenuClearAll").addEventListener("click", () => PageUI.ClearAll());
+
+    // Protect Modal
+    $("btnCancelProtect").addEventListener("click", () => PageUI.CloseModal("modalProtect"));
+    $("btnCancelProtectX").addEventListener("click", () => PageUI.CloseModal("modalProtect"));
+    $("btnProtect").addEventListener("click", () => PageUI.BtnProtect_Click());
+    $("txtPassword").addEventListener("input", () => PageUI.UpdatePasswordFeedback());
+    $("txtPassword2").addEventListener("input", () => PageUI.UpdatePasswordFeedback());
+    $("btnTogglePw1").addEventListener("click", () => PageUI.TogglePasswordVisibility("txtPassword", "btnTogglePw1"));
+    $("btnTogglePw2").addEventListener("click", () => PageUI.TogglePasswordVisibility("txtPassword2", "btnTogglePw2"));
+    $("txtPassword2").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); PageUI.BtnProtect_Click(); }
+    });
+
+    // Split Modal
+    $("btnCancelSplit").addEventListener("click", () => PageUI.CloseModal("modalSplit"));
+    $("btnCancelSplitX").addEventListener("click", () => PageUI.CloseModal("modalSplit"));
+    $("btnBurst").addEventListener("click", () => PageUI.Split_BurstPages());
+    $("btnEven").addEventListener("click", () => PageUI.Split_EvenPages());
+    $("btnOdd").addEventListener("click", () => PageUI.Split_OddPages());
+    $("btnSplitPdf").addEventListener("click", () => PageUI.BtnSplitPdf_Click());
+    $("txtSplitPages").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); PageUI.BtnSplitPdf_Click(); }
+    });
+
+    // Rename Modal
+    $("btnCancelRename").addEventListener("click", () => PageUI.CloseModal("modalRename"));
+    $("btnCancelRenameX").addEventListener("click", () => PageUI.CloseModal("modalRename"));
+    $("btnConfirmRename").addEventListener("click", () => PageUI.ConfirmRenameModal());
+    $("txtRenameInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); PageUI.ConfirmRenameModal(); }
+    });
+
+    // Install Modal
+    $("btnCloseInstall").addEventListener("click", () => PageUI.CloseModal("modalInstall"));
+    $("btnCloseInstallX").addEventListener("click", () => PageUI.CloseModal("modalInstall"));
+
+    // Error Log Modal
+    $("btnCloseErrors").addEventListener("click", () => PageUI.CloseModal("modalErrors"));
+    $("btnCloseErrorsX").addEventListener("click", () => PageUI.CloseModal("modalErrors"));
+    $("btnDownloadErrorLog").addEventListener("click", () => {
+        if (PageUI._lastErrorLogJson) SendErrorLog(PageUI._lastErrorLogJson);
+    });
+
+    // Backdrop click closes open modal
+    document.querySelectorAll(".backdrop").forEach((bd) => {
+        bd.addEventListener("click", (e) => {
+            if (e.target === bd) PageUI.CloseModal(bd.id);
+        });
+    });
+
+    // Global keyboard shortcuts (Esc closes modal/drawer/menu; F2 renames active file)
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            if (PageUI._activeModal) { PageUI.CloseModal(); return; }
+            if (document.body.classList.contains("drawer-open")) { PageUI.CloseDrawer(); return; }
+            PageUI.CloseMenu();
+        } else if (e.key === "F2" && !PageUI._activeModal && document.activeElement.tagName !== "INPUT") {
+            const activeRow = document.querySelector("#myFiles .docWrap.active");
+            if (activeRow) {
+                e.preventDefault();
+                PageUI.StartInlineRename(activeRow);
+            }
+        }
+    });
+
+    // Full-window OS file drag-and-drop (ignored during internal sidebar tile drag)
+    const isFileDrag = (e) => !PageUI.DragElement && e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+
+    window.addEventListener("dragenter", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        PageUI._osDragDepth++;
+        PageUI.DropOverlay.classList.add("show");
+        if (PageUI.EmptyState) PageUI.EmptyState.classList.add("dragover");
+    });
+
+    window.addEventListener("dragover", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    });
+
+    window.addEventListener("dragleave", (e) => {
+        if (!isFileDrag(e)) return;
+        PageUI._osDragDepth = Math.max(0, PageUI._osDragDepth - 1);
+        if (PageUI._osDragDepth === 0) {
+            PageUI.DropOverlay.classList.remove("show");
+            if (PageUI.EmptyState) PageUI.EmptyState.classList.remove("dragover");
+        }
+    });
+
+    window.addEventListener("drop", (e) => {
+        if (PageUI.DragElement) return;
+        PageUI._osDragDepth = 0;
+        PageUI.DropOverlay.classList.remove("show");
+        if (PageUI.EmptyState) PageUI.EmptyState.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            e.preventDefault();
+            PageUI.FileSelect_Change(e.dataTransfer.files);
+        }
+    });
+
+    // Paste PDF with Ctrl+V / Cmd+V
+    window.addEventListener("paste", (e) => {
+        if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA")) return;
+        const files = e.clipboardData && e.clipboardData.files;
+        if (files && files.length > 0) {
+            e.preventDefault();
+            PageUI.FileSelect_Change(files);
+        }
+    });
+
+    // Session ID & IndexedDB bootstrap
+    window.addEventListener("load", () => {
+        PageUI.SessionId = window.sessionStorage.getItem("SessionId") || crypto.randomUUID();
+        window.sessionStorage.setItem("SessionId", PageUI.SessionId);
+        PageUI.SyncWorkspaceState();
+        setTimeout(() => PageUI.PageUI_Load(), 150);
+    });
+})();

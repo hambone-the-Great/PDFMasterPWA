@@ -1,1447 +1,1569 @@
-﻿/***********************************************
- *  PDF Master PWA
- *  main.js
- *  Marcus Schuff dba Schuff Software Company
- * 
+/***********************************************
+ *  PDF Master PWA — 2026 Document Studio UI
+ *  100% Client-Side Vanilla JS
  ***********************************************/
 
-/* Begin main.js */
+"use strict";
 
-/* PdfMaster.js makes the magic happen. */
-const PDFMaster = new PdfMaster(); 
+var PDFMaster = new PdfMaster();
 
-//I'm questioning the wisdom putting this all in one big object.
-const PageUI = {
-    iFrameLoaded: false,
-    TouchTimer: null,  
-    _viewerSource: null,
-    get PdfWrap() { return document.querySelector("#pdfWrap"); },
-    /* PdfViewer is the object associated with the <object> element on index.htm */
-    get PdfViewer() { return document.querySelector("#pdfViewer"); },
-    get PdfViewerSource() { return PageUI._viewerSource; },
-    set PdfViewerSource(pdf) { PageUI.SetViewerSource(pdf); },
-    get ReorderActive() { return document.querySelector("#ReorderActive").value; },
-    set ReorderActive(v) { document.querySelector("#ReorderActive").value = v; },
-    get UploadWrap() { return document.querySelector("#uploadWrap"); },
-    get NavBar() { return document.querySelector("nav"); },
-    get ActiveFileName() { return document.querySelector("#ActiveFileName").value; },
-    set ActiveFileName(v) { document.querySelector("#ActiveFileName").value = v; },
-    get PageCount() { return document.querySelector("#PageCount").value; },
-    set PageCount(v) { document.querySelector("#PageCount").value = v; },
-    get RotationDegrees() { return document.querySelector("#RotationDeg").value; },
-    set RotationDegrees(v) { document.querySelector("#RotationDeg").value = v; },
-    get LoadingPanel() { return document.querySelector("#loading"); },
-    get LogoWrap() { return document.querySelector("#logoWrap"); },    
-    get FileUrl() { return document.querySelector("#FileUrl").value; },
-    set FileUrl(v) { document.querySelector("#FileUrl").value = v; },    
-    get UploadControl() { return document.querySelector("#fileUploader"); },    
-    get Password1() { return document.querySelector("#txtPassword").value; },
-    set Password1(v) { document.querySelector("#txtPassword").value = v; },
-    get Password2() { return document.querySelector("#txtPassword2").value; },
-    set Password2(v) { document.querySelector("#txtPassword2").value = v; },
-    get ButtonsWrap() { return document.querySelector("#btnWrap"); },
-    get SidePanel() { return document.querySelector("#sidepnl"); },
-    get ProtectedPdfPanel() { return document.querySelector("#protectedPdf"); },
-    get TxtSplitPages() { return document.querySelector("#txtSplitPages").value; },
-    set TxtSplitPages(v) { document.querySelector("#txtSplitPages").value = v; },
-    get IframeWrap() { return document.querySelector("#iframeWrap"); },
-    get IframeMain() { return document.querySelector("#iframe_main"); },
-    get IframeSrc() { return PageUI.IframeMain.src; },
-    set IframeSrc(v) { PageUI.IframeMain.src = v; },
-    get LblPageCount() { return document.querySelector("#lblPageCount").innerHTML; },
-    set LblPageCount(v) { document.querySelector("#lblPageCount").innerHTML = v; },
-    get SplitPdfFileBrowser() { return document.querySelector("#splitPdfFileBrowser"); },
-    get FileExplorer() { return document.querySelector("#fileExplorer"); },
-    get FileExplorerContainer() { return document.querySelector("#fileExplorerWrap"); },
-    get SessionId() { return document.querySelector("#SessionId").value; },
-    set SessionId(v) { document.querySelector("#SessionId").value = v; },
-    get ActiveUUID() { return document.querySelector("#ActiveUUID").value; },
-    set ActiveUUID(v) { document.querySelector("#ActiveUUID").value = v; },
-    get PdfExistsInDB() { return document.querySelector("#ActivePdfExistsInDB").value; },
-    set PdfExistsInDB(v) { document.querySelector("#ActivePdfExistsInDB").value = v; },
-    get MyFilesContainer() { return document.querySelector("#myFiles"); },
-    get MyFiles() { return PageUI.MyFilesContainer.querySelectorAll(".docWrap"); },
-    get ActiveFiles() { return document.querySelector("#myFiles").querySelectorAll(".active"); },
-        
-    //****<!-- Begin Buttons! -->****//    
-    get BtnDelete() { return document.querySelector("#btnDelete"); },
-    get BtnRename() { return document.querySelector("#btnRename"); },
-    get BtnRotate() { return document.querySelector("#btnRotate"); },
-    get BtnRefresh() { return document.querySelector("#btnRefresh"); },
-    get BtnSelectAll() { return document.querySelector("#btnSelectAll"); },
-    get BtnSplit() { return document.querySelector("#btnSplit"); },
-    get BtnSplit2() { return document.querySelector("#btnSplitPdf"); },
-    get BtnCancelSplit() { return document.querySelector("#btnCancelSplit"); },
-    get BtnMerge() { return document.querySelector("#btnMerge"); },
-    get BtnProtect() { return document.querySelector("#btnProtect"); },
-    get BtnCancelProtect() { return document.querySelector("#btnCancelProtect"); },
-    get BtnShowProtect() { return document.querySelector("#btnShowProtect"); },
-    get BtnSave() { return document.querySelector("#btnSave"); },
-    get BtnSaveAll() { return document.querySelector("#btnSaveAll"); },
-    get BtnPrint() { return document.querySelector("#btnPrint"); },
-    get BtnOddPages() { return document.querySelector("#btnOdd"); },
-    get BtnEvenPages() { return document.querySelector("#btnEven"); },
-    get BtnBurstPages() { return document.querySelector("#btnBurst"); },
-    get BtnUpload() { return document.querySelector("#btnUpload"); },
-    get BtnFlasher() { return document.querySelector("#btnFlasher"); },
-    get BtnPnlFlasher() { return document.querySelector("#btnPnlFlasher"); },
-    get BtnShowExplorer() { return document.querySelector("#btnShowExplorer"); },
-    get BtnOpenCamera() { return document.querySelector("#btnOpenCamera"); },
-    get BtnCancelScan() { return document.querySelector("#btnCancelScan"); },
-    get BtnReorder() { return document.querySelector("#btnReorder"); },
-    get BtnViewErrors() { return document.querySelector("#btnViewErrors"); },
-    get BtnInstallApp() { return document.querySelector("#btnInstallApp"); },
-    /****<!-- End Buttons! -->****/
+/* ============ FROSTED TOAST STACK ============ */
+window.Toast = {
+    maxVisible: 3,
 
-    /****<!-- Begin Feature Detection! -->****/
-    get ScreenWidth() { return window.screen.availWidth; },
-    get ScreenHeight() { return window.screen.availHeight; },
-    get PixelRatioWidth() { return window.screen.width * window.devicePixelRatio; },
-    get PixelRatioHeight() { return window.screen.height * window.devicePixelRatio; },
-    get SupportsCanvas() { return !!document.createElement("canvas").getContext;},
+    show(kind, title, detail, opts) {
+        const stack = document.getElementById("toastStack");
+        if (!stack) return;
+        opts = opts || {};
 
-    get SupportsGeoLocation() {
-        if ("geolocation" in navigator) return true; 
-        return false; 
-    }, 
-
-    get IsLandscaped() { return PageUI.ScreenWidth > PageUI.ScreenHeight ? true : false; },    
-    /****<!-- End Feature Detection! -->****/
-
-    /****<!-- Begin PageUI Methods! -->****/
-
-    SetViewerSource: async (pdf) => {
-
-        try {
-
-            if (!pdf) throw new Error("PdfViewerSource cannot be null.")            
-
-            if (pdf.BlobUrl) {
-                URL.revokeObjectURL(pdf.BlobUrl); //revoke the old blob url.
-                pdf.BlobUrl = ""; 
-            }
-
-            if (!pdf.Base64Url) {
-                pdf.Base64Url = await PDF.GetBase64Url(pdf); 
-            }
-
-            pdf.BlobUrl = Base64ToObjectUrl(pdf.Base64Url); //create a new blob url. 
-
-            await PageUI.UpdatePageCount(pdf.Base64Url);
-
-            // Always display from the local blob URL (no server copies any more).
-            PageUI.FileUrl = pdf.BlobUrl;
-
-            PageUI._viewerSource = pdf;            
-
-            if (navigator.pdfViewerEnabled) {
-                let viewer = document.createElement("object");
-                viewer.setAttribute("type", "application/pdf");
-                viewer.setAttribute("data", PageUI.FileUrl + "#toolbar=0");
-                viewer.onload = (evt) => {
-                    //console.log(evt); 
-                    console.log("pdf viewer loaded");
-                };
-                PageUI.PdfViewer.appendChild(viewer);
-            }
-            else {
-                // No built-in PDF viewer (e.g. some mobile browsers): show the local blob in an iframe.
-                // Nothing is uploaded anywhere.
-                console.log("browser doesn't support native pdf viewing; using local iframe viewer.");
-
-                let iframe = document.createElement("iframe");
-
-                iframe.id = "pdfVieweriFrame";
-                iframe.type = "application/pdf";
-                iframe.src = pdf.BlobUrl + "#toolbar=0";
-
-                iframe.style.width = "100%";
-                iframe.style.height = "100%";
-                iframe.style.display = "block";
-
-                PageUI.PdfViewer.appendChild(iframe);
-
-                iframe.addEventListener("error", (e) => {
-                    alert("iframe error");
-                });
-
-                PDFMaster.UpdatePdfInDB(pdf); //save changes to pdf - mainly the new blob url.
-                
-            }
-        }
-        catch (error) {
-            //alert(e); 
-            PageUI.HideLoadingPanel(); 
-            PDFMaster.LogError(error);
-            console.log(error); 
+        while (stack.children.length >= this.maxVisible) {
+            stack.removeChild(stack.firstElementChild);
         }
 
-    }, 
+        const el = document.createElement("div");
+        el.className = "toast " + (kind || "info");
+        el.setAttribute("role", kind === "error" ? "alert" : "status");
 
-    PageUI_Load: () => {        
-       
-        if (!PDFMaster.Database) {
+        const iconId = kind === "success" ? "#i-check" : kind === "error" || kind === "warning" ? "#i-alert" : "#i-info";
 
-            console.log("Can't find DB"); 
+        const tic = document.createElement("div");
+        tic.className = "tic";
+        tic.innerHTML = '<svg class="i"><use href="' + iconId + '"/></svg>';
 
-            alert("The database was not found. Refreshing App."); 
-
-            window.location.reload();
+        const msg = document.createElement("div");
+        msg.className = "tmsg";
+        const b = document.createElement("b");
+        b.textContent = title || "";
+        msg.appendChild(b);
+        if (detail) {
+            const sm = document.createElement("small");
+            sm.textContent = detail;
+            msg.appendChild(sm);
         }
 
-        try {
-            
-            let response = PDFMaster.PdfTable.getAll();                         
-            response.onsuccess = PageUI.LoadIndexDbPdfs; 
-            response.onerror = () => { throw Error("WTF happened Scotty?"); }
-            /*console.log(response);    */        
-        }
-        catch (error) {
-            PageUI.HideLoadingPanel(); 
-            PDFMaster.LogError(error);
-            console.log(error); 
-        }
-    },
-
-    LoadIndexDbPdfs: async (e) => {
-
-        if (!e) { throw Error("No event object passed to LoadIndexDbPdfs()"); return; }
-
-        let carrier = new PdfCarrier();
-        carrier.SessionId = PageUI.SessionId; 
-
-        carrier.PdfList = [...e.target.result];
-
-        PageUI.CheckPdfCarrier_ThenLoad(carrier);
-
-    }, 
-
-    CheckPdfCarrier_ThenLoad: async (carrier) => {
-
-        try {
-
-            if (!carrier) return;
-
-            if (carrier.PdfList.length === 0) return;
-
-            if (carrier.HasError) { alert(carrier.ErrorMsg); throw new Error(carrier.ErrorMsg); }
-
-            if (!carrier.Result) carrier.Result = carrier.PdfList.length > 0 ? "success" : "failed";
-
-            if (carrier.Result === "success") {
-
-                PageUI.PdfViewer.style.display = "block";
-
-                PageUI.LogoWrap.style.display = "none";
-
-                PageUI.IframeWrap.style.display = "none";
-
-                PageUI.Load_PdfCarrier(carrier);
-            }
-        }
-        catch (error) {
-            PDFMaster.LogError(error); 
-            console.log(error); 
-        }
-
-
-        PageUI.HideLoadingPanel();
-    },
-
-    RefreshPDF: () => {
-        PageUI.RemovePdfViewerSource();
-        PageUI.PdfViewerSource = PageUI.PdfViewerSource;
-    },
-
-    UpdatePageCount: async (v) => {
-
-        //Get Page Count using PdfLibHelper
-        const helper = new PdfLibHelper();
-        PageUI.PageCount = await PDFMaster.GetPageCount(v);
-        if (PageUI.PageCount > 0) {
-            console.log("Page count: " + PageUI.PageCount);
-            document.querySelector("#lblPageCount").innerHTML = PageUI.PageCount;            
-        }
-        else {
-            document.querySelector("#lblPageCount").innerHTML = "";             
-        }
-
-        return PageUI.PageCount; 
-    },
-
-    RemovePdfViewerSource: () => {
-        PageUI.PdfViewer.removeAttribute("data");
-        while (PageUI.PdfViewer.lastChild) {
-            PageUI.PdfViewer.removeChild(PageUI.PdfViewer.firstChild);
-        }
-    },
-
-    FileSelect_Change: async (files) => {
-
-        try {                        
-
-            if (files.length <= 0) { alert("No files"); return; }
-            
-            let carrier = new PdfCarrier(); 
-
-            PageUI.LoadingPanel.style.display = "block";
-
-            for (let i = 0; i < files.length; i++) {
-                let pdf = new PDF(); 
-                let file = files[i]; 
-                pdf.OrderIndex = pdf.OrderIndex <= 0 ? i : 0; 
-                pdf = await PageUI.SaveLocal(file);
-                carrier.PdfList.push(pdf);             
-            }            
-
-            PageUI.CheckPdfCarrier_ThenLoad(carrier);                                 
-        }
-        catch (error) {
-            PageUI.HideLoadingPanel(); 
-            PDFMaster.LogError(error);
-            console.log(error); 
-            //alert(error); 
-        }     
-
-        files = null; 
-    },
-
-    SaveLocal: async (file) => {        
-
-        let pdf = new PDF();
-        pdf.UUID = crypto.randomUUID(); 
-        pdf.Name = file.name; 
-        pdf.Base64Url = await ReadFile(file); 
-        pdf.BlobUrl = Base64ToObjectUrl(pdf.Base64Url);
-        pdf.SessionId = PageUI.SessionId; 
-        pdf.PageCount = await PDFMaster.GetPageCount(pdf.BlobUrl);
-
-
-        PDFMaster.SaveToDB(pdf);                 
-
-        return pdf; 
- 
-    },
-
-    BtnRotate_Click: async () => {
-
-        if (!PageUI.PdfViewerSource) { alert("No file selected."); return; }
-
-        PageUI.ShowLoadingPanel(); 
-
-        PageUI.RotationDegrees = (PageUI.RotationDegrees + 90) % 360;
-
-        let carrier = new PdfCarrier();
-        carrier.SessionId = PageUI.SessionId; 
-
-        for (let i = 0; i < PageUI.ActiveFiles.length; i++) {
-
-            let file = PageUI.ActiveFiles[i]; 
-
-            let pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid); 
-
-            carrier.PdfList.push(pdf);             
-        }
-
-
-        let pdfCarrier = await PDFMaster.RotateLocal(carrier); 
-
-        PageUI.CheckPdfCarrier_ThenLoad(pdfCarrier);
-
-    },
-
-    ShowSplitForm: () => {
-
-        if (!PageUI.PdfViewerSource) { alert("No file selected."); return; }
-
-        let form = document.querySelector("#pnlSplit");
-        form.style.display = "block";
-
-        PageUI.TxtSplitPages = "";
-
-        PageUI.LblPageCount = PageUI.PageCount;
-
-        document.querySelector("#txtSplitPages").focus();
-    },
-
-    HideSplitForm: () => {
-        let form = document.querySelector("#pnlSplit");
-        form.style.display = "none";
-        //PageUI.TxtSplitPages = "";
-    },
-
-    BtnSplitPdf_Click: async () => {
-        
-        if (!PageUI.PdfViewerSource) { alert("No file selected."); return; }
-
-        PageUI.ShowLoadingPanel(); 
-
-        PageUI.HideSplitForm();
-
-        let carrier = new PdfCarrier(); 
-        carrier.SessionId = PageUI.SessionId; 
-
-        let pdf = await PDFMaster.GetPdfFromUUID(PageUI.ActiveUUID);
-        
-        carrier.PdfList.push(pdf); 
-
-        const pdfCarrier = await PDFMaster.SplitLocal(carrier, PageUI.TxtSplitPages);
-        
-        PageUI.CheckPdfCarrier_ThenLoad(pdfCarrier);
-        
-        PageUI.HideLoadingPanel(); 
-        
-    },
-
-    ShowProtectorForm: () => {
-
-        if (!PageUI.PdfViewerSource) { alert("No file selected."); return; }
-
-        // Lazy-load the AES-256 encryption library while the user types the password.
-        PdfMaster.LoadEncryptLibrary().catch((error) => { PDFMaster.LogError(error); console.log(error); });
-
-        let form = document.querySelector("#pnlProtector");
-        form.style.display = "block";
-
-        document.querySelector("#txtPassword").focus();
-    },
-
-    HideProtectorForm: () => {
-        let form = document.querySelector("#pnlProtector");
-        form.style.display = "none";
-        PageUI.Password1 = "";
-        PageUI.Password2 = "";
-    },
-
-    BtnProtect_Click: async () => {
-
-        if (PageUI.Password1 !== PageUI.Password2) {
-            alert("Passwords don't match. Try again.");
-            PageUI.Password1 = "";
-            PageUI.Password2 = "";
-            return;
-        }
-        else {
-
-            PageUI.ShowLoadingPanel(); 
-            
-
-            let carrier = new PdfCarrier(); 
-            carrier.SessionId = PageUI.SessionId; 
-
-            for (let i = 0; i < PageUI.ActiveFiles.length; i++) {
-
-                let file = PageUI.ActiveFiles[i]; 
-
-                let pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid); 
-
-                carrier.PdfList.push(pdf);
-
-            }
-
-
-            // 100% in the browser: AES-256 via the vendored @pdfsmaller/pdf-encrypt library.
-            let rspCarrier = await PDFMaster.ProtectLocal(carrier, PageUI.Password1);
-
-            if (!rspCarrier || rspCarrier.HasError) {
-                PageUI.HideLoadingPanel();
-                alert(rspCarrier && rspCarrier.ErrorMsg ? rspCarrier.ErrorMsg : "There was an error protecting your PDF.");
-                return;
-            }
-            
-            PageUI.CheckPdfCarrier_ThenLoad(rspCarrier); 
-
-            PageUI.HideProtectorForm();
-            PageUI.HideLoadingPanel(); 
-
-        }
-
-    }, 
-
-    BtnMerge_Click: async () => {
-
-        PageUI.ShowLoadingPanel(); 
-
-        let pdfCarrier = new PdfCarrier(); 
-        pdfCarrier.SessionId = PageUI.SessionId; 
-
-        if (PageUI.ActiveFiles.length < 2) {
-            alert("Please select at least two documents to merge."); 
-            PageUI.HideLoadingPanel(); 
-            return; 
-        }
-
-        for (let i = 0; i < PageUI.ActiveFiles.length; i++) {
-            let file = PageUI.ActiveFiles[i]; 
-            pdfCarrier.PdfList.push(await PDFMaster.GetPdfFromUUID(file.dataset.uuid));
-        }
-
-
-        let carrier = await PDFMaster.MergeLocal(pdfCarrier); 
-
-        PageUI.CheckPdfCarrier_ThenLoad(carrier);
-    },
-
-    BtnSaveAll_Click: async () => {      
-
-        PageUI.ShowLoadingPanel(); 
-        PageUI.RemovePdfViewerSource();        
-
-        var carrier = new PdfCarrier(); 
-        carrier.SessionId = PageUI.SessionId; 
-        
-        let query = PDFMaster.PdfTable.getAll();
-
-        query.onsuccess = async (e) => {
-
-            carrier.PdfList = [...e.target.result]; 
-            
-            // 100% in the browser: zip locally with fflate and download "PDF-Master-Files.zip".
-            await PDFMaster.SaveAllLocal(carrier, "PDF-Master-Files.zip");
-
-            PageUI.HideLoadingPanel();             
-        };        
-    },
-
-    BtnPrint_Click: (e) => {
-                 
-        let nw = window.open(PageUI.FileUrl, "_blank", "location=0,menubar=0,toolbar=0"); 
-
-        nw.addEventListener("afterprint", (evt) => {
-            nw.close();
-        });
-        nw.addEventListener("load", () => {
-            nw.print(); 
-        });
-        
-    },
-
-    BtnRename_Click: async () => {
-
-        try {
-
-            if (PageUI.ActiveFiles.length > 1) {
-                alert("Warning! This action will rename all of the selected files. An enumerated suffix will be appened to the filename."); 
-            }
-
-            let name = prompt("Please enter a new name for the selected document(s):", "New Name");
-
-            /*name = name.includes(".pdf") ? name : name + ".pdf";*/
-
-            PageUI.ShowLoadingPanel(); 
-
-            let docWrap; 
-
-            for (let i = 0; i < PageUI.ActiveFiles.length; i++) {
-
-                let file = PageUI.ActiveFiles[i]; 
-
-                let tempName = name.includes(".pdf") ? name.replace(".pdf", "") : name; 
-
-                tempName = PageUI.ActiveFiles.length > 1 ? tempName + " (" + (i + 1) + ")" : tempName;
-
-                //tempName += ".pdf";                 
-
-                docWrap = file; 
-
-                let pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid);
-
-                docWrap.dataset.name = tempName; 
-
-                docWrap.querySelector(".doc_lbl").innerHTML = tempName; 
-
-                pdf.Name = tempName; // + ".pdf"; 
-
-                PDFMaster.UpdatePdfInDB(pdf).then(() => {
-
-                    console.log("pdf updated in db successfully");
-
-                }).catch((error) => { PageUI.HideLoadingPanel(); PDFMaster.LogError(error);  }); //is this necessary?
-            }
-
-            PageUI.HideLoadingPanel(); 
-
-        }
-        catch (error) {
-            PageUI.HideLoadingPanel(); 
-            PDFMaster.LogError(error);
-            console.log(error); 
-            //alert(error);
-        }
-
-    },
-
-    BtnDelete_Click: async () => {
-
-        if (!confirm("Are you sure you want to delete all selected files?")) return;
-
-        PageUI.ShowLoadingPanel();
-
-        try {
-            const selected = [...PageUI.ActiveFiles];
-
-            if (selected.length <= 0) {
-                PageUI.ResetForm();
-                return;
-            }
-
-            // Pick the file to show after deleting: the nearest unselected neighbor
-            // of the first selected file (next if there is one, otherwise previous).
-            const all = [...PageUI.MyFiles];
-            const firstIndex = all.indexOf(selected[0]);
-            let neighbor = null;
-            for (let i = firstIndex + 1; i < all.length && !neighbor; i++) {
-                if (!selected.includes(all[i])) neighbor = all[i];
-            }
-            for (let i = firstIndex - 1; i >= 0 && !neighbor; i--) {
-                if (!selected.includes(all[i])) neighbor = all[i];
-            }
-
-            PageUI.RemovePdfViewerSource();
-
-            for (const pdfElement of selected) {
-                if (PDFMaster.Database && pdfElement.dataset.uuid) {
-                    await PDFMaster.DeleteFromDB(pdfElement.dataset.uuid);
-                }
-                if (pdfElement.parentNode) pdfElement.parentNode.removeChild(pdfElement);
-            }
-
-            if (neighbor && neighbor.parentNode) {
-                // Show the remaining neighbor (sets the viewer, blob URL, name, and page count).
-                [...PageUI.MyFiles].forEach(f => f.classList.remove("active"));
-                neighbor.classList.add("active");
-                const neighborPdf = await PDFMaster.GetPdfFromUUID(neighbor.dataset.uuid);
-                if (neighborPdf) {
-                    PageUI.PdfViewerSource = neighborPdf;
-                    PageUI.ActiveUUID = neighborPdf.UUID;
-                    PageUI.ActiveFileName = neighborPdf.Name;
-                    PageUI.PageCount = neighborPdf.PageCount;
-                }
-            }
-            else {
-                PageUI.FileUrl = "";
-                PageUI.RotationDegrees = 0;
-                PageUI.ActiveFileName = "";
-                PageUI.ActiveUUID = "";
-                PageUI.IframeSrc = "";
-                PageUI.LogoWrap.style.display = "block";
-                PageUI.PdfViewer.style.display = "none";
-                PageUI.ButtonsWrap.style.display = "block";
-                PageUI.IframeWrap.style.display = "none";
-            }
-        }
-        catch (error) {
-            PDFMaster.LogError(error);
-            console.log(error);
-        }
-        finally {
-            PageUI.HideLoadingPanel();
-        }
-    },
-
-    BtnReorder_Click: (e) => {
-
-        //console.log(e);
-
-        //console.log(this);
-
-        PageUI.ReorderActive = true; 
-
-        PageUI.BtnReorder.value = "Done"; 
-
-        PageUI.BtnReorder.removeEventListener("click", PageUI.BtnReorder_Click);
-        PageUI.BtnReorder.addEventListener("click", PageUI.BtnReorder_Done_Click);
-
-        const activeDoc = PageUI.ActiveFiles[0];        
-        const wingLt = document.createElement("div");
-        const wingRt = document.createElement("div");
-
-        wingLt.classList.add("wingLt");
-        wingRt.classList.add("wingRt");
-
-        activeDoc.firstChild.before(wingLt);         
-        wingLt.after(wingRt); 
-
-        const coords = activeDoc.getBoundingClientRect();
-
-        wingLt.style.left = coords.left - wingLt.offsetWidth + "px"; 
-        wingRt.style.left = coords.left + activeDoc.offsetWidth + "px"; 
-
-        wingLt.addEventListener("click", PageUI.MoveDocLeft);
-        wingRt.addEventListener("click", PageUI.MoveDocRight);
-
-    },
-
-    BtnReorder_Done_Click: async (e) => {
-
-        //console.log(e);
-
-        //console.log(this);
-        PageUI.ReorderActive = false; 
-
-        PageUI.BtnReorder.value = "Reorder";
-
-        PageUI.BtnReorder.removeEventListener("click", PageUI.BtnReorder_Done_Click);
-        PageUI.BtnReorder.addEventListener("click", PageUI.BtnReorder_Click);
-
-        const allDocs = document.querySelectorAll(".docWrap"); 
-
-        for (let i = 0; i < allDocs.length; i++) {
-
-            let doc = allDocs[i];
-
-            let pdf = await PDFMaster.GetPdfFromUUID(doc.dataset.uuid);             
-            pdf.OrderIndex = doc.dataset.index; 
-            await PDFMaster.UpdatePdfInDB(pdf);
-
-        }
-
-        PageUI.RemoveWings(); 
-
-    },
-
-    BtnViewErrors_Click: async (e) => {
-
-        try {
-
-            PageUI.ShowLoadingPanel();
-
-            let target = e.target;
-            let errors = await PDFMaster.GetErrors();
-            let wrapper = document.createElement("div");
-            let styles = document.createElement("style");
-            let resp = await fetch("/styles/errors.css");
-            let css = await resp.text();     
-
-            let script = document.createElement("script");
-            resp = null;             
-            resp = await fetch("/scripts/error-helper.js");
-            let js = await resp.text();
-            script.innerHTML = js;             
-
-            styles.innerHTML = css;
-            wrapper.appendChild(styles);
-            wrapper.appendChild(script); 
-
-            let content = document.createElement("div");
-            content.id = "errorContent";
-
-            let errorCarrier = new ErrorCarrier(); 
-            errorCarrier.ErrorList = [...errors]; 
-
-            let btn = document.createElement("input"); 
-            btn.type = "button"; 
-            btn.value = "Send Error Log";             
-            btn.dataset.errorLog = JSON.stringify(errorCarrier);
-            btn.setAttribute("onclick", "SendErrorLog(this.dataset.errorLog)");
-
-            content.appendChild(btn); 
-
-            let table = document.createElement("table");
-
-            table.innerHTML = "<tr><th>Date</th><th>Error</th></tr>";
-
-            for (let i = 0; i < errors.length; i++) {
-
-                let rec = errors[i];
-
-                let row = document.createElement("tr");
-
-                let dateCell = document.createElement("td");
-                let errCell = document.createElement("td");
-
-                dateCell.innerHTML = rec.date.toLocaleString();
-                errCell.innerHTML = rec.error;
-
-                row.appendChild(dateCell);
-                row.appendChild(errCell);
-
-                table.appendChild(row);
-            }
-
-            content.appendChild(table);
-
-            wrapper.appendChild(content);
-
-            const blob = new Blob([wrapper.innerHTML], { type: "text/html" });
-
-            const url = URL.createObjectURL(blob);
-            
-            target.setAttribute("href", url);
-
-            target.removeEventListener("click", PageUI.BtnViewErrors_Click);
-
-            target.addEventListener("click", PageUI.LoadLocalResource);
-
-            target.click();
-
-            target.removeEventListener("click", PageUI.LoadLocalResource);
-
-            target.addEventListener("click", PageUI.BtnViewErrors_Click);
-
-            target.removeAttribute("href");
-
-            PageUI.IframeMain.style.display = "block"; 
-
-            PageUI.HideLoadingPanel();
-        }
-        catch (error) {
-            PageUI.HideLoadingPanel();
-            PDFMaster.LogError(error); 
-            console.log(error); 
-        }
-
-    },
-
-    MoveDocLeft: async (e) => {
-
-        const activeDoc = PageUI.ActiveFiles[0];
-        const prevDoc = activeDoc.previousSibling; 
-
-        if (!prevDoc) return; 
-
-        const activeIndex = activeDoc.dataset.index;
-        const prevIndex = prevDoc.dataset.index; 
-
-        activeDoc.dataset.index = prevIndex; 
-        prevDoc.dataset.index = activeIndex; 
-
-        activeDoc.parentNode.insertBefore(activeDoc, prevDoc); 
-
-        //PageUI.RemoveWings(); 
-
-    },
-
-    MoveDocRight: async (e) => {
-
-        const activeDoc = PageUI.ActiveFiles[0];
-        const nextDoc = activeDoc.nextSibling;
-
-        if (!nextDoc) return;
-
-        const activeIndex = activeDoc.dataset.index;
-        const nextIndex = nextDoc.dataset.index;
-
-        activeDoc.dataset.index = nextIndex;
-        nextDoc.dataset.index = activeIndex;
-
-        activeDoc.parentNode.insertBefore(nextDoc, activeDoc);
-
-        //PageUI.RemoveWings();
-
-    },
-
-    RemoveWings: () => {
-
-        const wings = PageUI.MyFilesContainer.querySelectorAll(".wingLt, .wingRt");
-
-        wings.forEach(wing => {
-            wing.parentNode.removeChild(wing);
-        });
-
-    },
-
-    Populate_FileExplorer: async (pdfCarrier, activePdf) => {
-
-        if (pdfCarrier.Result == "success") {
-
-            PageUI.ClearActiveDocuments(); 
-
-            //PageUI.FileExplorer.addEventListener("selectstart", (e) => {
-            //    e.preventDefault();
-            //    if (window.getSelection) { window.getSelection().removeAllRanges(); }
-            //    else if (document.selection) { document.selection.empty(); }
-            //});
-
-            if (pdfCarrier.PdfList.length > 1) {
-                pdfCarrier.PdfList.sort((a, b) => a.OrderIndex - b.OrderIndex); 
-            }
-
-            for (let i = 0; i < pdfCarrier.PdfList.length; i++) {
-
-                let pdf = pdfCarrier.PdfList[i]; 
-
-                if (!pdf.UUID) pdf.UUID = crypto.randomUUID(); 
-                if (!pdf.SessionId) pdf.SessionId = PageUI.SessionId; 
-                if (!pdf.OrderIndex) pdf.OrderIndex = i; 
-
-                if (!pdf.Base64Url) {
-                    pdf.Base64Url = await PDF.GetBase64Url(pdf); 
-                }
-
-                if (!pdf.BlobUrl) {
-                    pdf.BlobUrl = Base64ToObjectUrl(pdf.Base64Url);
-                }
-
-                let exists = Boolean(await PDFMaster.CheckForRecordInDB(pdf)); 
-
-                if (!exists) {                    
-                    PDFMaster.SaveToDB(pdf);                     
-                }
-
-                //console.log("Blob Size: " + pdf.BlobSize); 
-
-                let docWrap = document.createElement("div");
-                //docWrap.id = pdf.UUID; //I could make the pdf uuid the element id for easy access and stuff.....I mean....
-                docWrap.classList.add("docWrap");
-                docWrap.setAttribute("draggable", "true"); 
-                docWrap.dataset.index = i; 
-                docWrap.dataset.uuid = pdf.UUID;
-                docWrap.dataset.url = pdf.RelativePath;
-                docWrap.dataset.name = pdf.Name;
-                docWrap.dataset.pageCount = pdf.PageCount;
-                docWrap.dataset.degRotated = pdf.DegreesRotated;
-
-                let hiddenInput = document.createElement("input");
-                hiddenInput.type = "hidden";
-                hiddenInput.value = pdf.Base64Url;
-
-                let icon = document.createElement("div");
-                icon.classList.add("doc");
-
-                let lbl = document.createElement("span");
-                lbl.classList.add("doc_lbl");
-                lbl.innerHTML = pdf.Name.replace(".pdf", ""); 
-
-                docWrap.addEventListener("dragstart", PageUI.DragElement_Start); 
-                docWrap.addEventListener("dragover", PageUI.DragElement_Over); 
-                docWrap.addEventListener("dragleave", PageUI.DragElement_Leave);                 
-                docWrap.addEventListener("drop", PageUI.DragElement_Drop); 
-                //docWrap.addEventListener("dragend", PageUI.DragElement_End); 
-                //docWrap.addEventListener("touchmove", (e) => {
-
-                //    e.preventDefault(); 
-
-                //    //let myDoc = e.target;
-                //    //myDoc.style.position = "absolute";
-
-                //    let touch = e.touches[0]; 
-
-                //    //myDoc.style.left = touch.clientX + "px";
-                //    //myDoc.style.top = touch.clientY + "px";
-
-                //    console.log("x: " + touch.clientX); 
-                //    console.log("y: " + touch.clientY); 
-
-
-                //});
-
-
-                docWrap.addEventListener("click", (e) => {
-                    PageUI.Document_Click(docWrap, pdf, e.shiftKey);
-                });
-
-                docWrap.addEventListener("touchstart", (e) => {                    
-                    PageUI.TouchTimer = setTimeout(() => {
-                        e.preventDefault(); 
-                        console.log("Long press detected.");                         
-                        PageUI.Document_Click(docWrap, pdf, true);                                                                       
-                    }, 500); 
-                }); 
-
-                docWrap.addEventListener("touchend", (e) => {
-                    clearTimeout(PageUI.TouchTimer); 
-                    //PageUI.DragElement_Drop(e); 
-                });
-               
-                docWrap.appendChild(hiddenInput);
-                docWrap.appendChild(icon);
-                docWrap.appendChild(lbl);
-
-                if (pdf == activePdf) {
-                    docWrap.classList.add("active");
-                }
-
-                PageUI.MyFilesContainer.appendChild(docWrap); 
-            }
-        }
-        else {
-            alert("Error " + pdfCarrier.ErrorMsg);
-        }
-
-    },
-  
-    Document_Click: async (docWrap, pdf, shiftKey) => {
-
-        PageUI.RemovePdfViewerSource();
-
-        PageUI.IframeSrc = ""; 
-        PageUI.IframeMain.style.display = "none";    
-        PageUI.LogoWrap.style.display = "none"; 
-        PageUI.PdfViewer.style.display = "block"; 
-
-        //if (e.pointerType === "touch") {
-        //    console.log("touch input");
-        //}
-
-        if (!shiftKey) {
-            let parent = docWrap.parentNode;
-            parent.childNodes.forEach(child => {
-                if (child.nodeType != Node.TEXT_NODE) {
-                    child.classList.remove("active");                    
-                }
+        el.appendChild(tic);
+        el.appendChild(msg);
+
+        if (opts.actionLabel && typeof opts.onAction === "function") {
+            const act = document.createElement("button");
+            act.type = "button";
+            act.className = "tact";
+            act.textContent = opts.actionLabel;
+            act.addEventListener("click", () => {
+                dismiss();
+                opts.onAction();
             });
-        }
-               
-
-
-        PageUI.PdfViewerSource = pdf; 
-        
-        
-        PageUI.ActiveUUID = pdf.UUID;
-        PageUI.ActiveFileName = pdf.Name;
-        PageUI.PageCount = pdf.PageCount;
-
-        docWrap.classList.toggle("active");
-
-        PageUI.HideLoadingPanel();
-
-        if (PageUI.ReorderActive === "true") {
-            PageUI.RemoveWings();
-            PageUI.BtnReorder_Click();
+            el.appendChild(act);
         }
 
-    },
-
-    LoadLocalResource: (e) => {
-        //console.log(this); 
-        e.preventDefault(); 
-        PageUI.RemovePdfViewerSource();
-
-        PageUI.LogoWrap.style.display = "none";
-        PageUI.IframeWrap.style.display = "block";
-        PageUI.PdfViewer.style.display = "none";         
-                
-        if (e.target.href) {
-            PageUI.IframeSrc = e.target.href;
-            Animations.HideButtonsWrap();            
-        }               
-    },
-
-    Load_PdfCarrier: async (pdfCarrier) => {
-
-        try {
-            if (pdfCarrier.HasError) { alert(pdfCarrier.ErrorMsg); return; }
-
-            if (pdfCarrier.Result == "success") {
-
-                let lastPdf = pdfCarrier.PdfList[pdfCarrier.PdfList.length - 1];
-
-                PageUI.RemovePdfViewerSource();
-
-
-                PageUI.PdfViewerSource = lastPdf; 
-
-                PageUI.FileUrl = lastPdf.RelativePath;
-
-                PageUI.ActiveFileName = lastPdf.Name;
-
-                PageUI.PageCount = lastPdf.PageCount;
-
-                PageUI.ActiveUUID = lastPdf.UUID;
-
-                PageUI.Populate_FileExplorer(pdfCarrier, lastPdf);
-            }
-        }
-        catch (error) {
-            PageUI.HideLoadingPanel(); 
-            PDFMaster.LogError(error);
-            console.log(error); 
-            PageUI.HideLoadingPanel(); 
-        }
-
-    },
-
-    RefreshPage: () => {        
-        window.location.reload();     
-    },
-
-    ClearCache: async () => {
-        if (confirm("Are you sure you want to clear the cache and reload the app?")) {
-
-            // Delete every PDF Master cache (whatever its version name).
-            const keys = await caches.keys();
-            await Promise.all(keys.map(key => caches.delete(key)));
-            window.location.reload(); 
-        }
-    }, 
-
-    ClearData: () => {   
-        if (confirm("Are you sure you want to clear the app data? Any unsaved documents will be lost.")) {
-            PDFMaster.PdfTable.clear();
-            PDFMaster.ErrorTable.clear(); 
-            window.localStorage.clear();
-            window.location.reload(); 
-        }
-    },
-
-    ClearSession: () => {
-        if (confirm("Are you sure you want to clear you session? This will remove all documents stored locally. Any unsave work will be lost.")) {
-            window.sessionStorage.clear(); 
-            window.location.reload(); 
-        }
-    }, 
-
-    ClearAll: async () => {
-        if (confirm("Are you sure you want to delete all data? Any unsaved work will be lost.")) {
-            PageUI.ShowLoadingPanel();
-            const keys = await caches.keys();
-            await Promise.all(keys.map(key => caches.delete(key)));
-            console.log("Cache cleared."); 
-            PDFMaster.PdfTable.clear(); 
-            console.log("Data cleared."); 
-            window.sessionStorage.clear();
-            console.log("Session cleared."); 
-            window.localStorage.clear(); 
-            console.log("Reloading in 2 seconds.");            
-            window.setTimeout(() => {                 
-                window.location.reload(); 
-            }, 2000);
-        }
-    },
-    
-    ResetForm: () => {
-
-        PageUI.RemovePdfViewerSource();
-        PageUI.FileUrl = "";
-        PageUI.RotationDegrees = 0;
-        PageUI.ActiveFileName = "";
-        PageUI.IframeSrc = ""; 
-        PageUI.LogoWrap.style.display = "block";
-        PageUI.PdfViewer.style.display = "none";
-        PageUI.ButtonsWrap.style.display = "block";
-        PageUI.IframeWrap.style.display = "none";
-        PageUI.HideLoadingPanel(); 
-        /*PageUI.PdfVieweriFrame.style.display = "none";*/
-        /*PageUI.PdfViewerEmbed.style.display = "none";   */
-        
-        PageUI.HideSplitForm();
-        PageUI.HideProtectorForm();
-        PageUI.RemoveDragStyles();
-
-        
-        PageUI.UploadControl.addEventListener("change", (evt) => {
-            PageUI.FileSelect_Change(evt.target.files);
-        });
-
-        let btns = PageUI.ButtonsWrap.getElementsByTagName("input");
-
-        for (let i = 0; i < btns.length; i++) {
-            let btn = btns[i];
-            btn.removeAttribute("disabled");
-            btn.removeAttribute("target");
-        }
-
-        let myFilesDiv = document.querySelector("#myFiles"); 
-
-        while (myFilesDiv.firstChild) {
-            myFilesDiv.removeChild(myFilesDiv.lastChild)
-        }
-
-        PageUI.PageUI_Load();
-    },
-
-    RemoveDragStyles: () => {
-        /*let pdfWrap = document.querySelector("#pdfWrap");*/
-        PageUI.PdfWrap.classList.remove("drag");
-        let dragPanel = document.querySelector("#dragPanel");
-        dragPanel.style.display = "none";
-    },
-
-    Drag_Over: (e) => {
-
-        e.preventDefault();
-
-        this.classList.add("drag");
-
-        let dragPanel = document.querySelector("#dragPanel");
-        dragPanel.style.display = "block";
-    },
-
-    Drag_Drop: (e) => {
-
-        e.preventDefault();
-        e.target.classList.remove("drag");
-
-        let dragPanel = document.querySelector("#dragPanel");
-        dragPanel.style.display = "none";
-
-        let files = e.dataTransfer.files; 
-        PageUI.FileSelect_Change(files); 
-    },
-
-    ShowLoadingPanel: () => {
-        PageUI.LoadingPanel.style.display = "block"; 
-    }, 
-
-    HideLoadingPanel: () => {        
-        PageUI.LoadingPanel.style.display = "none";        
-    },
-
-
-    DragElement: {},
-    DragElementIndex: {},
-
-    DragElement_Start: (e) => {
-        /*e.preventDefault();*/
-        PageUI.FileExplorer.removeEventListener("dragover", PageUI.Drag_Over);
-        PageUI.FileExplorer.removeEventListener("drop", PageUI.Drag_Drop);
-        PageUI.DragElement = e.target; 
-        PageUI.DragElementIndex = e.target.dataset.index; 
-        e.dataTransfer.effectAllowed = "move"; 
-        e.target.style.opacity = "0.5";       
-        PageUI.DragElement.classList.add("hideDoc"); 
-
-    }, 
-
-    DragElement_Over: (e) => {
-        e.preventDefault(); 
-        e.dataTransfer.dropEffect = "move";         
-        e.target.style.boxShadow = "10px 0px 20px #333, 0px 10px 20px #333, 0px -10px 20px #333, 0px -10px 20px #333";
-        e.target.style.opacity = "0.5";
-    },
-
-    DragElement_Leave: (e) => {
-        e.preventDefault(); 
-        e.target.style.boxShadow = "none";
-        e.target.style.opacity = "1";
-    },
-
-    DragElement_Drop: async (e) => {
-
-        e.preventDefault(); 
-
-        e.target.style.boxShadow = "none";     
-        e.target.style.opacity = "1";
-        const targetEl = e.target.parentNode;     
-        PageUI.DragElement.classList.remove("hideDoc"); 
-
-
-        let dragElemIndex = parseInt(PageUI.DragElementIndex); 
-        let targElemIndex = parseInt(targetEl.dataset.index); 
-
-        PageUI.MyFilesContainer.removeChild(PageUI.DragElement);
-        
-        if (dragElemIndex > targElemIndex) {
-
-            targetEl.before(PageUI.DragElement);             
-        }
-        else {
-            targetEl.after(PageUI.DragElement);            
-        }
-
-        PageUI.DragElement.style.opacity = "1";
-
-        //let i = 0; 
-        //PageUI.MyFiles.forEach(async file => {
-        //    let pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid);             
-        //    pdf.OrderIndex = i;
-        //    file.dataset.index = i; 
-        //    await PDFMaster.SaveToDB(pdf); 
-        //    i++; 
-        //});
-
-        //for (let i = 0; i < PageUI.MyFiles.length; i++) {
-        //    let file = PageUI.MyFiles[i];
-        //    let pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid);
-        //    pdf.OrderIndex = i;
-        //    file.dataset.index = i;
-        //    await PDFMaster.UpdatePdfInDB(pdf); 
-        //}
-
-
-        window.setTimeout(() => { 
-            PageUI.FileExplorer.addEventListener("dragover", PageUI.Drag_Over);
-            PageUI.FileExplorer.addEventListener("drop", PageUI.Drag_Drop);          
-            PageUI.SaveDocumentOrder(); 
-        }, 200);
-    },
-
-    SaveDocumentOrder: async () => {
-        for (let i = 0; i < PageUI.MyFiles.length; i++) {
-            let file = PageUI.MyFiles[i];
-            let pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid);
-            pdf.OrderIndex = i;            
-            file.dataset.index = i;
-            await PDFMaster.UpdatePdfInDB(pdf);
-        }
-    }, 
-
-    DragElement_End: (e) => {
-
-        //PageUI.DragElement.style.opacity = "1";
-
-        //PageUI.FileExplorer.addEventListener("dragover", PageUI.Drag_Over);
-
-        //PageUI.FileExplorer.addEventListener("drop", PageUI.Drag_Drop);
-    },
-
-    Remove: () => {
-
-        let targetId = document.querySelector("#selectedMergeFile").value;
-        let target = document.getElementById(targetId);
-        let parent = target.parentNode; 
-
-        let pdfPreviewer = document.querySelector("#mergePreview"); 
-        let activePdf = pdfPreviewer.getAttribute("data").replace("#toolbar=0", ""); 
-        let targetPdf = target.dataset.url; 
-
-        if (activePdf === targetPdf) {
-
-            document.querySelector("#pdfPreview").removeChild(pdfPreviewer); 
-        }
-
-        parent.removeChild(target); 
-
-    }, 
-
-    Split_BurstPages: () => {
-
-        PageUI.TxtSplitPages = ""; 
-
-        let count = PageUI.LblPageCount; 
-
-        for (let i = 0; i < count; i++) {
-            PageUI.TxtSplitPages += (i + 1); 
-            if (i + 1 < count) PageUI.TxtSplitPages += ", "; 
-        }       
-    },
-
-    Split_EvenPages: () => {
-
-        PageUI.TxtSplitPages = ""; 
-        let count = PageUI.LblPageCount; 
-
-        for (let i = 0; i < count; i++) {
-            if (i % 2 != 0) {
-                PageUI.TxtSplitPages += (i + 1);
-
-                if (i + 2 < count) PageUI.TxtSplitPages += ", "; 
-
-            }
-        } 
-    },
-
-    Split_OddPages: () => {
-
-        PageUI.TxtSplitPages = ""; 
-        let count = PageUI.LblPageCount;
-
-        for (let i = 0; i < count; i++) {
-
-            if (i % 2 == 0) {
-                PageUI.TxtSplitPages += (i + 1); 
-                if (i + 2 < count) PageUI.TxtSplitPages += ", "; 
-            }
-        } 
-    }, 
-
-    ClearActiveDocuments: () => {        
-
-        PageUI.MyFilesContainer.childNodes.forEach(child => {
-            child.classList.remove("active"); 
-        });
-
-        if (PageUI.ActiveFiles.length < PageUI.MyFiles.length) {
-
-            PageUI.BtnSelectAll.value = "Select All"; 
-            PageUI.BtnSelectAll.removeEventListener("click", PageUI.ClearActiveDocuments); 
-            PageUI.BtnSelectAll.addEventListener("click", PageUI.SelectAllDocuments); 
-        }
-
-    }, 
-
-    SelectAllDocuments: (e) => {
-
-        PageUI.MyFilesContainer.childNodes.forEach(child => {
-            child.classList.add("active");
-        });
-
-        if (PageUI.MyFiles.length === PageUI.ActiveFiles.length) {
-
-            //all files are alread selected.
-            PageUI.BtnSelectAll.value = "Deselect All"
-            PageUI.BtnSelectAll.removeEventListener("click", PageUI.SelectAllDocuments); 
-            PageUI.BtnSelectAll.addEventListener("click", PageUI.ClearActiveDocuments); 
-
-        }
-    }, 
-
-    Share_Document: async (e) => {
-
-        if (navigator.share) {
-
-            let activeDoc = PageUI.ActiveFiles[0];
-
-            let doc = {
-                //files: docList,
-                title: activeDoc.dataset.name, //PageUI.OGfilename,
-                text: "A document shared from Schuff Software's PDF Master App",
-                url: location.protocol + "//" + location.host + PageUI.FileUrl
-            };
-
-            if (navigator.canShare && navigator.canShare(doc)) {
-
-                navigator.share(doc).then(() => {
-
-                    console.log("Document shared successfully.");
-                }).catch((error) => {
-                    PageUI.HideLoadingPanel(); 
-                    PDFMaster.LogError(error);
-                    console.log(error); 
-                    PageUI.HideLoadingPanel(); 
-                    //alert(error); 
-                });
-            }
-        }
-
-    }, 
-
-    RequestInstall: async (e) => {
-
-        try {            
-
-            const promptExists = AppStatus.PromptObj !== null ? true : false;
-
-            if (!AppStatus.IsChromeBrowser) {
-                alert("Unable to install this app from this browser. Please try with the Google Chrome or Microsoft Edge browsers."); 
-                return; 
-            }
-
-            if (!promptExists) {
-                alert("Unable to install app at this time. Please refresh the page and try again."); 
-                return; 
-            }
-
-            if (AppStatus.AppInstalled) {
-                alert("This App is already installed."); 
-                return; 
-            }
-                        
-            AppStatus.PromptObj.prompt();
-
-            /*window.localStorage.setItem("InstallPrompted", true);*/
-            AppStatus.InstallPrompted = true;
-
-            let result = await AppStatus.PromptObj.userChoice;
-
-            if (result.outcome === "accepted") {
-                console.log("User accepted the install prompt");
-                AppStatus.AppInstalled = true;
-                AppStatus.PromptObj = null;
-            }
-            else {
-                console.log("User dismissed the install prompt");
-                AppStatus.AppInstalled = false;
-            }
-                       
-        }
-        catch (error) {
-            PDFMaster.LogError(error); 
-            console.log(error);
-        }
-
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "tx";
+        closeBtn.setAttribute("aria-label", "Dismiss notification");
+        closeBtn.innerHTML = '<svg class="i"><use href="#i-x"/></svg>';
+        el.appendChild(closeBtn);
+
+        let timer = null;
+        const duration = kind === "error" ? 0 : (opts.duration || (opts.actionLabel ? 6000 : 3500));
+
+        const dismiss = () => {
+            if (timer) clearTimeout(timer);
+            if (el.parentNode) el.parentNode.removeChild(el);
+        };
+
+        closeBtn.addEventListener("click", dismiss);
+
+        const startTimer = () => {
+            if (duration > 0) timer = setTimeout(dismiss, duration);
+        };
+        const pauseTimer = () => {
+            if (timer) { clearTimeout(timer); timer = null; }
+        };
+
+        el.addEventListener("mouseenter", pauseTimer);
+        el.addEventListener("mouseleave", startTimer);
+        el.addEventListener("focusin", pauseTimer);
+        el.addEventListener("focusout", startTimer);
+
+        stack.appendChild(el);
+        startTimer();
     }
-
 };
 
+/* ============ HELPERS ============ */
+function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return "";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function estimatePdfBytes(pdf) {
+    if (pdf.FileSize && pdf.FileSize > 0) return pdf.FileSize;
+    if (pdf.Base64Size && pdf.Base64Size > 0) return Math.round(pdf.Base64Size * 0.75);
+    if (pdf.Base64Url) return Math.round(pdf.Base64Url.length * 0.75);
+    return 0;
+}
+
+function scorePassword(pw) {
+    if (!pw) return { score: 0, label: "Enter password" };
+    let score = 1;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw) && /d/.test(pw)) score++;
+    if (pw.length >= 12 && /[^A-Za-z0-9]/.test(pw)) score++;
+    const labels = ["Enter password", "Weak", "Fair", "Good", "Strong"];
+    return { score: Math.min(4, score), label: labels[Math.min(4, score)] };
+}
+
+/* ============ PAGE UI CONTROLLER ============ */
+const PageUI = {
+    _viewerSource: null,
+    _zoomPct: 100,
+    _activeModal: null,
+    _modalReturnFocus: null,
+    _renameTargets: [],
+    _lastErrorLogJson: null,
+    _osDragDepth: 0,
+
+    // Core DOM getters
+    get MyFilesContainer() { return document.getElementById("myFiles"); },
+    get FileExplorer() { return document.getElementById("fileExplorer"); },
+    get UploadControl() { return document.getElementById("fileUploader"); },
+    get PdfViewer() { return document.getElementById("pdfViewer"); },
+    get EmptyState() { return document.getElementById("emptyState"); },
+    get StageLabel() { return document.getElementById("stageLabel"); },
+    get StageFileName() { return document.getElementById("stageFileName"); },
+    get StagePageInfo() { return document.getElementById("stagePageInfo"); },
+    get ViewControls() { return document.getElementById("viewControls"); },
+    get IframeWrap() { return document.getElementById("iframeWrap"); },
+    get IframeMain() { return document.getElementById("iframe_main"); },
+    get LoadingPanel() { return document.getElementById("loading"); },
+    get LoadingText() { return document.getElementById("loadingText"); },
+    get DropOverlay() { return document.getElementById("dropOverlay"); },
+    get ChkSelectAll() { return document.getElementById("chkSelectAll"); },
+    get BtnSaveAll() { return document.getElementById("btnSaveAll"); },
+    get MyFiles() { return document.querySelectorAll("#myFiles .docWrap"); },
+    get ActiveFiles() {
+        const checked = [...document.querySelectorAll("#myFiles .docWrap")].filter((row) => {
+            const cb = row.querySelector(".row-check");
+            return cb && cb.checked;
+        });
+        if (checked.length > 0) return checked;
+        const active = document.querySelector("#myFiles .docWrap.active");
+        return active ? [active] : [];
+    },
+
+    // Hidden state fields
+    get SessionId() { return document.getElementById("SessionId").value; },
+    set SessionId(v) { document.getElementById("SessionId").value = v; },
+    get ActiveUUID() { return document.getElementById("ActiveUUID").value; },
+    set ActiveUUID(v) { document.getElementById("ActiveUUID").value = v || ""; },
+    get ActiveFileName() { return document.getElementById("ActiveFileName").value; },
+    set ActiveFileName(v) { document.getElementById("ActiveFileName").value = v || ""; },
+    get FileUrl() { return document.getElementById("FileUrl").value; },
+    set FileUrl(v) { document.getElementById("FileUrl").value = v || ""; },
+    get PageCount() { return parseInt(document.getElementById("PageCount").value || "0", 10) || 0; },
+    set PageCount(v) { document.getElementById("PageCount").value = String(v || 0); },
+    get RotationDegrees() { return parseInt(document.getElementById("RotationDeg").value || "0", 10) || 0; },
+    set RotationDegrees(v) { document.getElementById("RotationDeg").value = String(v || 0); },
+    get PdfViewerSource() { return this._viewerSource; },
+
+    /*
+     * Single source of truth for Save filename. Looks up the document currently shown
+     * in the viewer (by UUID) so a rename is ALWAYS honored when downloading.
+     */
+    GetSaveFileName() {
+        let name = "";
+        const uuid = PageUI.ActiveUUID;
+        if (uuid) {
+            const tile = PageUI.GetTiles().find((f) => f.dataset.uuid === uuid);
+            if (tile && tile.dataset.name) name = tile.dataset.name;
+        }
+        if (!name) name = PageUI.ActiveFileName;
+        return PdfName.WithExtension(name);
+    },
+
+    /* ============ THEME ============ */
+    InitTheme() {
+        const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        PageUI.ApplyTheme(current, false);
+    },
+
+    ApplyTheme(theme, persist = true) {
+        const t = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", t);
+        const meta = document.getElementById("metaThemeColor");
+        if (meta) meta.setAttribute("content", t === "light" ? "#FFFFFF" : "#121620");
+        const ic = document.querySelector("#icTheme use");
+        if (ic) ic.setAttribute("href", t === "light" ? "#i-moon" : "#i-sun");
+        const btn = document.getElementById("btnTheme");
+        if (btn) btn.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
+        if (persist) {
+            try { localStorage.setItem("pdfmaster_theme", t); } catch (e) {}
+        }
+    },
+
+    ToggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        PageUI.ApplyTheme(cur === "light" ? "dark" : "light", true);
+    },
+
+    /* ============ SIDEBAR & DRAWER ============ */
+    InitSidebarState() {
+        try {
+            if (localStorage.getItem("pdfmaster_sb_collapsed") === "true") {
+                document.getElementById("workspace").classList.add("sb-collapsed");
+            }
+        } catch (e) {}
+    },
+
+    ToggleSidebarCollapse() {
+        const ws = document.getElementById("workspace");
+        const collapsed = ws.classList.toggle("sb-collapsed");
+        try { localStorage.setItem("pdfmaster_sb_collapsed", String(collapsed)); } catch (e) {}
+    },
+
+    OpenDrawer() {
+        document.body.classList.add("drawer-open");
+        const btn = document.getElementById("btnFiles");
+        if (btn) btn.setAttribute("aria-expanded", "true");
+    },
+
+    CloseDrawer() {
+        document.body.classList.remove("drawer-open");
+        const btn = document.getElementById("btnFiles");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+    },
+
+    /* ============ MENU ============ */
+    ToggleMenu(triggerBtn) {
+        const menu = document.getElementById("appMenu");
+        const open = !menu.classList.contains("open");
+        menu.classList.toggle("open", open);
+        if (triggerBtn) triggerBtn.setAttribute("aria-expanded", String(open));
+    },
+
+    CloseMenu() {
+        const menu = document.getElementById("appMenu");
+        if (menu) menu.classList.remove("open");
+        ["btnMenu", "btnMenuM"].forEach((id) => {
+            const b = document.getElementById(id);
+            if (b) b.setAttribute("aria-expanded", "false");
+        });
+    },
+
+    /* ============ MODALS ============ */
+    OpenModal(id, focusSelector) {
+        PageUI.CloseMenu();
+        PageUI.CloseDrawer();
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        PageUI._modalReturnFocus = document.activeElement;
+        PageUI._activeModal = modal;
+        modal.classList.add("open");
+        if (focusSelector) {
+            const el = modal.querySelector(focusSelector);
+            if (el) setTimeout(() => el.focus(), 20);
+        }
+    },
+
+    CloseModal(id) {
+        const modal = id ? document.getElementById(id) : PageUI._activeModal;
+        if (modal) modal.classList.remove("open");
+        if (PageUI._activeModal === modal) PageUI._activeModal = null;
+        if (PageUI._modalReturnFocus && typeof PageUI._modalReturnFocus.focus === "function") {
+            PageUI._modalReturnFocus.focus();
+            PageUI._modalReturnFocus = null;
+        }
+    },
+
+    /* ============ LOADING ============ */
+    ShowLoadingPanel(msg) {
+        if (PageUI.LoadingText) PageUI.LoadingText.textContent = msg || "Processing locally…";
+        if (PageUI.LoadingPanel) PageUI.LoadingPanel.classList.add("show");
+    },
+
+    HideLoadingPanel() {
+        if (PageUI.LoadingPanel) PageUI.LoadingPanel.classList.remove("show");
+    },
+
+    /* ============ TOOLBAR & COUNTS SYNC ============ */
+    SyncWorkspaceState() {
+        const tiles = PageUI.GetTiles();
+        const count = tiles.length;
+        const hasActive = Boolean(PageUI._viewerSource && count > 0);
+
+        const docCount = document.getElementById("docCount");
+        const mCount = document.getElementById("mCount");
+        if (docCount) docCount.textContent = String(count);
+        if (mCount) mCount.textContent = String(count);
+
+        const emptyHint = document.getElementById("sbEmptyHint");
+        if (emptyHint) emptyHint.hidden = count > 0;
+
+        if (PageUI.BtnSaveAll) {
+            PageUI.BtnSaveAll.setAttribute("aria-disabled", count > 0 ? "false" : "true");
+        }
+
+        document.querySelectorAll(".doc-action").forEach((btn) => {
+            btn.setAttribute("aria-disabled", hasActive ? "false" : "true");
+        });
+
+        if (PageUI.ViewControls) PageUI.ViewControls.hidden = !hasActive;
+        if (PageUI.StageLabel) PageUI.StageLabel.hidden = !hasActive;
+        if (PageUI.EmptyState) PageUI.EmptyState.hidden = hasActive;
+        if (PageUI.PdfViewer) PageUI.PdfViewer.hidden = !hasActive;
+
+        // Sync tri-state Select All checkbox
+        const cb = PageUI.ChkSelectAll;
+        if (cb) {
+            if (count === 0) {
+                cb.checked = false;
+                cb.indeterminate = false;
+                cb.disabled = true;
+            } else {
+                cb.disabled = false;
+                const checkedCount = tiles.filter((t) => {
+                    const c = t.querySelector(".row-check");
+                    return c && c.checked;
+                }).length;
+                cb.checked = checkedCount === count;
+                cb.indeterminate = checkedCount > 0 && checkedCount < count;
+            }
+        }
+    },
+
+    /* ============ ZOOM ============ */
+    SetZoom(pct) {
+        PageUI._zoomPct = Math.max(50, Math.min(150, pct));
+        const lbl = document.getElementById("lblZoom");
+        if (lbl) lbl.textContent = PageUI._zoomPct + "%";
+        if (PageUI.PdfViewer) {
+            PageUI.PdfViewer.style.width = PageUI._zoomPct === 100 ? "100%" : PageUI._zoomPct + "%";
+        }
+    },
+
+    /* ============ VIEWER ============ */
+    RemovePdfViewerSource() {
+        if (PageUI.PdfViewer) PageUI.PdfViewer.innerHTML = "";
+        PageUI._viewerSource = null;
+        PageUI.ActiveUUID = "";
+        PageUI.ActiveFileName = "";
+        PageUI.FileUrl = "";
+        PageUI.PageCount = 0;
+        PageUI.SyncWorkspaceState();
+    },
+
+    async UpdatePageCount(pdfSrc) {
+        try {
+            const count = await PDFMaster.GetPageCount(pdfSrc);
+            PageUI.PageCount = count;
+            const lbl = document.getElementById("lblPageCount");
+            if (lbl) lbl.textContent = String(count);
+            if (PageUI.StagePageInfo) {
+                PageUI.StagePageInfo.textContent = count === 1 ? "1 page" : count + " pages";
+            }
+            return count;
+        } catch (err) {
+            PDFMaster.LogError(err);
+            return 0;
+        }
+    },
+
+    async SetViewerSource(pdf) {
+        try {
+            if (!pdf) throw new Error("PdfViewerSource cannot be null.");
+
+            if (pdf.BlobUrl) {
+                try { URL.revokeObjectURL(pdf.BlobUrl); } catch (e) {}
+                pdf.BlobUrl = "";
+            }
+            if (!pdf.Base64Url) {
+                pdf.Base64Url = await PDF.GetBase64Url(pdf);
+            }
+
+            pdf.BlobUrl = Base64ToObjectUrl(pdf.Base64Url);
+            const pageCount = pdf.PageCount > 0 ? pdf.PageCount : await PageUI.UpdatePageCount(pdf.Base64Url);
+            if (pdf.PageCount !== pageCount && pageCount > 0) {
+                pdf.PageCount = pageCount;
+                await PDFMaster.UpdatePdfInDB(pdf);
+            }
+            PageUI.PageCount = pageCount;
+
+            const lbl = document.getElementById("lblPageCount");
+            if (lbl) lbl.textContent = String(pageCount);
+
+            const displayName = PdfName.WithExtension(pdf.Name);
+            PageUI.FileUrl = pdf.BlobUrl;
+            PageUI.ActiveUUID = pdf.UUID;
+            PageUI.ActiveFileName = displayName;
+            PageUI._viewerSource = pdf;
+
+            if (PageUI.StageFileName) PageUI.StageFileName.textContent = displayName;
+            if (PageUI.StagePageInfo) PageUI.StagePageInfo.textContent = pageCount === 1 ? "1 page" : pageCount + " pages";
+
+            // Hide resource iframe if open
+            if (PageUI.IframeWrap) PageUI.IframeWrap.hidden = true;
+
+            PageUI.PdfViewer.innerHTML = "";
+            if (navigator.pdfViewerEnabled) {
+                const viewer = document.createElement("object");
+                viewer.setAttribute("type", "application/pdf");
+                viewer.setAttribute("data", pdf.BlobUrl + "#toolbar=0");
+                viewer.setAttribute("aria-label", displayName);
+                PageUI.PdfViewer.appendChild(viewer);
+            } else {
+                const iframe = document.createElement("iframe");
+                iframe.id = "pdfVieweriFrame";
+                iframe.src = pdf.BlobUrl + "#toolbar=0";
+                iframe.title = displayName;
+                PageUI.PdfViewer.appendChild(iframe);
+            }
+
+            PageUI.SyncWorkspaceState();
+        } catch (error) {
+            PageUI.HideLoadingPanel();
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Could not display PDF", String(error));
+        }
+    },
+
+    /* ============ STARTUP & INDEXEDDB LOAD ============ */
+    PageUI_Load() {
+        try {
+            if (!PDFMaster.Database) {
+                setTimeout(() => PageUI.PageUI_Load(), 150);
+                return;
+            }
+            const query = PDFMaster.PdfTable.getAll();
+            query.onsuccess = (e) => PageUI.LoadIndexDbPdfs(e);
+            query.onerror = (e) => {
+                PDFMaster.LogError(e);
+                PageUI.SyncWorkspaceState();
+            };
+        } catch (error) {
+            PDFMaster.LogError(error);
+            PageUI.SyncWorkspaceState();
+        }
+    },
+
+    async LoadIndexDbPdfs(e) {
+        try {
+            const pdfs = (e.target.result || []).slice();
+            pdfs.sort((a, b) => (a.OrderIndex || 0) - (b.OrderIndex || 0));
+
+            const carrier = new PdfCarrier();
+            carrier.PdfList = pdfs;
+
+            if (pdfs.length > 0) {
+                await PageUI.Populate_FileExplorer(carrier, pdfs[0]);
+            } else {
+                PageUI.MyFilesContainer.innerHTML = "";
+                PageUI.RemovePdfViewerSource();
+            }
+        } catch (error) {
+            PDFMaster.LogError(error);
+        }
+    },
+
+    async CheckPdfCarrier_ThenLoad(carrier) {
+        try {
+            if (!carrier || carrier.HasError) {
+                PageUI.HideLoadingPanel();
+                NotifyToast("error", "Operation failed", carrier && carrier.ErrorMsg ? carrier.ErrorMsg : "Unknown PDF error.");
+                return false;
+            }
+            await PageUI.Load_PdfCarrier(carrier);
+            return true;
+        } catch (error) {
+            PageUI.HideLoadingPanel();
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Error loading PDF", String(error));
+            return false;
+        }
+    },
+
+    async Load_PdfCarrier(pdfCarrier) {
+        try {
+            if (!pdfCarrier || pdfCarrier.HasError) {
+                NotifyToast("error", "Error", pdfCarrier && pdfCarrier.ErrorMsg ? pdfCarrier.ErrorMsg : "Unable to load PDF.");
+                PageUI.HideLoadingPanel();
+                return;
+            }
+
+            const existingCount = PageUI.GetTiles().length;
+            let lastPdf = null;
+
+            for (let i = 0; i < pdfCarrier.PdfList.length; i++) {
+                const pdf = pdfCarrier.PdfList[i];
+                if (!pdf.UUID) pdf.UUID = crypto.randomUUID();
+                pdf.Name = PdfName.WithExtension(pdf.Name, "Document");
+                if (!pdf.PageCount && pdf.Base64Url) {
+                    pdf.PageCount = await PDFMaster.GetPageCount(pdf.Base64Url);
+                }
+                if (!pdf.Base64Size && pdf.Base64Url) {
+                    pdf.Base64Size = pdf.Base64Url.length;
+                }
+                pdf.OrderIndex = existingCount + i;
+
+                const exists = await PDFMaster.CheckForRecordInDB(pdf);
+                if (!exists) {
+                    await PDFMaster.SaveToDB(pdf);
+                } else {
+                    await PDFMaster.UpdatePdfInDB(pdf);
+                }
+                lastPdf = pdf;
+            }
+
+            // Refresh explorer from DB in OrderIndex order, activating the newest added PDF
+            const allQuery = PDFMaster.PdfTable.getAll();
+            await new Promise((resolve) => {
+                allQuery.onsuccess = async (evt) => {
+                    const list = (evt.target.result || []).slice();
+                    list.sort((a, b) => (a.OrderIndex || 0) - (b.OrderIndex || 0));
+                    const fullCarrier = new PdfCarrier();
+                    fullCarrier.PdfList = list;
+                    await PageUI.Populate_FileExplorer(fullCarrier, lastPdf || list[0]);
+                    resolve();
+                };
+                allQuery.onerror = () => resolve();
+            });
+
+            PageUI.HideLoadingPanel();
+        } catch (error) {
+            PageUI.HideLoadingPanel();
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Failed to load document", String(error));
+        }
+    },
+
+    /* ============ FILE UPLOAD & DROP ============ */
+    async FileSelect_Change(files) {
+        try {
+            if (!files || files.length === 0) return;
+
+            const pdfFiles = [...files].filter((f) => f.type === "application/pdf" || /.pdf$/i.test(f.name));
+            if (pdfFiles.length === 0) {
+                NotifyToast("warning", "Unsupported file", "Please select PDF files (.pdf).");
+                return;
+            }
+
+            PageUI.ShowLoadingPanel(pdfFiles.length === 1 ? "Opening PDF…" : "Opening " + pdfFiles.length + " PDFs…");
+
+            const carrier = new PdfCarrier();
+            carrier.SessionId = PageUI.SessionId;
+            carrier.Action = "Open";
+
+            for (const file of pdfFiles) {
+                const pdf = await PageUI.SaveLocal(file);
+                if (pdf) carrier.PdfList.push(pdf);
+            }
+
+            if (carrier.PdfList.length > 0) {
+                await PageUI.Load_PdfCarrier(carrier);
+                NotifyToast(
+                    "success",
+                    carrier.PdfList.length === 1 ? "Opened document" : "Opened " + carrier.PdfList.length + " documents",
+                    carrier.PdfList.length === 1 ? carrier.PdfList[0].Name : carrier.PdfList.map((p) => p.Name).join(", ")
+                );
+            } else {
+                PageUI.HideLoadingPanel();
+            }
+
+            if (PageUI.UploadControl) PageUI.UploadControl.value = "";
+        } catch (error) {
+            PageUI.HideLoadingPanel();
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Open failed", String(error));
+        }
+    },
+
+    async SaveLocal(file) {
+        try {
+            const pdf = new PDF();
+            pdf.UUID = crypto.randomUUID();
+            pdf.SessionId = PageUI.SessionId;
+            pdf.Name = PdfName.WithExtension(file.name);
+            pdf.FileSize = file.size;
+            pdf.Base64Url = await ReadFile(file);
+            pdf.Base64Size = pdf.Base64Url.length;
+            pdf.BlobUrl = Base64ToObjectUrl(pdf.Base64Url);
+            pdf.PageCount = await PDFMaster.GetPageCount(pdf.Base64Url);
+            return pdf;
+        } catch (error) {
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Could not read file", file && file.name ? file.name : String(error));
+            return null;
+        }
+    },
+
+    /* ============ SIDEBAR FILE LIST RENDERING ============ */
+    async Populate_FileExplorer(pdfCarrier, activePdf) {
+        const container = PageUI.MyFilesContainer;
+        container.innerHTML = "";
+        PageUI.EnsureListDragHandlers();
+
+        const list = pdfCarrier && pdfCarrier.PdfList ? pdfCarrier.PdfList : [];
+        if (list.length === 0) {
+            PageUI.RemovePdfViewerSource();
+            return;
+        }
+
+        const activeUuid = (activePdf && activePdf.UUID) || PageUI.ActiveUUID || list[0].UUID;
+        let resolvedActivePdf = list[0];
+
+        list.forEach((pdf, idx) => {
+            if (pdf.UUID === activeUuid) resolvedActivePdf = pdf;
+            const row = PageUI.CreateDocRow(pdf, idx, pdf.UUID === activeUuid);
+            container.appendChild(row);
+        });
+
+        await PageUI.SetViewerSource(resolvedActivePdf);
+        PageUI.SyncWorkspaceState();
+    },
+
+    CreateDocRow(pdf, index, isActive) {
+        const name = PdfName.WithExtension(pdf.Name);
+        const row = document.createElement("div");
+        row.className = "docWrap" + (isActive ? " active" : "");
+        row.setAttribute("role", "listitem");
+        row.setAttribute("draggable", "true");
+        row.dataset.uuid = pdf.UUID;
+        row.dataset.name = name;
+        row.dataset.index = String(index);
+
+        // Drag handle
+        const grip = document.createElement("span");
+        grip.className = "grip";
+        grip.setAttribute("aria-hidden", "true");
+        grip.title = "Drag to reorder";
+        grip.innerHTML = '<svg class="i"><use href="#i-grip"/></svg>';
+
+        // Selection checkbox
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "check row-check";
+        cb.setAttribute("aria-label", "Select " + name);
+        cb.addEventListener("click", (e) => {
+            e.stopPropagation();
+            PageUI.SyncWorkspaceState();
+        });
+
+        // Page thumbnail
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+        thumb.setAttribute("aria-hidden", "true");
+        thumb.innerHTML = '<span class="tag">PDF</span><i></i><i></i><i></i><i></i>';
+
+        // Metadata
+        const meta = document.createElement("div");
+        meta.className = "fmeta";
+
+        const lbl = document.createElement("span");
+        lbl.className = "doc_lbl trunc";
+        lbl.textContent = name;
+        lbl.title = name;
+        lbl.addEventListener("dblclick", (e) => {
+            e.stopPropagation();
+            PageUI.StartInlineRename(row);
+        });
+        lbl.addEventListener("mouseenter", () => PageUI.ShowTipIfTruncated(lbl, row.dataset.name));
+        lbl.addEventListener("mouseleave", () => PageUI.HideTip());
+
+        const sub = document.createElement("div");
+        sub.className = "fsub";
+        const pagesText = pdf.PageCount ? (pdf.PageCount + " pp") : "";
+        const sizeText = formatBytes(estimatePdfBytes(pdf));
+        const parts = [pagesText, sizeText].filter(Boolean).join(" · ");
+        const subText = document.createElement("span");
+        subText.textContent = parts || "PDF";
+        sub.appendChild(subText);
+
+        if (pdf.IsProtected) {
+            const lock = document.createElement("span");
+            lock.className = "lock";
+            lock.innerHTML = '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>AES-256';
+            sub.appendChild(lock);
+        }
+
+        meta.appendChild(lbl);
+        meta.appendChild(sub);
+
+        // Quick hover/mobile actions (Reload, Delete)
+        const quick = document.createElement("div");
+        quick.className = "quick";
+
+        const reloadBtn = document.createElement("button");
+        reloadBtn.type = "button";
+        reloadBtn.title = "Reload preview";
+        reloadBtn.setAttribute("aria-label", "Reload " + name);
+        reloadBtn.innerHTML = '<svg class="i"><use href="#i-reload"/></svg>';
+        reloadBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const fresh = await PDFMaster.GetPdfFromUUID(row.dataset.uuid);
+            if (fresh) {
+                await PageUI.ActivateRow(row, fresh);
+                NotifyToast("info", "Reloaded", row.dataset.name);
+            }
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del";
+        delBtn.title = "Delete document";
+        delBtn.setAttribute("aria-label", "Delete " + name);
+        delBtn.innerHTML = '<svg class="i"><use href="#i-trash"/></svg>';
+        delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            PageUI.DeleteSingleRow(row);
+        });
+
+        quick.appendChild(reloadBtn);
+        quick.appendChild(delBtn);
+
+        row.appendChild(grip);
+        row.appendChild(cb);
+        row.appendChild(thumb);
+        row.appendChild(meta);
+        row.appendChild(quick);
+
+        // Row click activates the PDF in viewer (uses live dataset.name!)
+        row.addEventListener("click", async (e) => {
+            if (e.target.closest("input") || e.target.closest("button")) return;
+            if (e.shiftKey) {
+                cb.checked = !cb.checked;
+                PageUI.SyncWorkspaceState();
+                return;
+            }
+            const fresh = await PDFMaster.GetPdfFromUUID(row.dataset.uuid);
+            if (fresh) {
+                // Honor live dataset.name
+                fresh.Name = row.dataset.name || fresh.Name;
+                await PageUI.ActivateRow(row, fresh);
+                PageUI.CloseDrawer();
+            }
+        });
+
+        // Drag-and-drop reorder events (preserving 100% of uncommitted fixes!)
+        row.addEventListener("dragstart", PageUI.DragElement_Start);
+        row.addEventListener("dragover", PageUI.DragElement_Over);
+        row.addEventListener("dragleave", PageUI.DragElement_Leave);
+        row.addEventListener("drop", PageUI.DragElement_Drop);
+        row.addEventListener("dragend", PageUI.DragElement_End);
+
+        return row;
+    },
+
+    async ActivateRow(row, pdf) {
+        PageUI.GetTiles().forEach((t) => t.classList.remove("active"));
+        row.classList.add("active");
+        await PageUI.SetViewerSource(pdf);
+    },
+
+    /* ============ TOOLTIP ============ */
+    ShowTipIfTruncated(el, text) {
+        if (!el || el.scrollWidth <= el.clientWidth) return;
+        const tip = document.getElementById("filenameTip");
+        if (!tip) return;
+        tip.textContent = text;
+        const r = el.getBoundingClientRect();
+        tip.style.left = Math.min(r.left, window.innerWidth - 370) + "px";
+        tip.style.top = (r.bottom + 6) + "px";
+        tip.classList.add("show");
+    },
+
+    HideTip() {
+        const tip = document.getElementById("filenameTip");
+        if (tip) tip.classList.remove("show");
+    },
+
+    /* ============ INLINE & MODAL RENAME (PRESERVES RENAME-ON-SAVE FIX) ============ */
+    StartInlineRename(row) {
+        const lbl = row.querySelector(".doc_lbl");
+        if (!lbl || row.querySelector(".inline-rename-input")) return;
+
+        const currentBase = PdfName.Base(row.dataset.name);
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "inline-rename-input";
+        input.value = currentBase;
+        input.setAttribute("aria-label", "Rename document");
+
+        lbl.hidden = true;
+        lbl.parentNode.insertBefore(input, lbl);
+        input.focus();
+        input.select();
+
+        let committed = false;
+        const finish = async (save) => {
+            if (committed) return;
+            committed = true;
+            const raw = input.value;
+            if (input.parentNode) input.parentNode.removeChild(input);
+            lbl.hidden = false;
+
+            if (!save) return;
+            const cleaned = PdfName.Clean(raw);
+            if (!cleaned) {
+                NotifyToast("warning", "Invalid filename", "Please enter a valid name.");
+                return;
+            }
+            await PageUI.ApplyRenameToRows([row], cleaned);
+        };
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); finish(true); }
+            else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener("blur", () => finish(true));
+    },
+
+    BtnRename_Click() {
+        const selected = PageUI.ActiveFiles.filter((f) => f.classList && f.classList.contains("docWrap"));
+        if (selected.length === 0) {
+            NotifyToast("info", "No document selected", "Select a document to rename.");
+            return;
+        }
+        PageUI._renameTargets = selected;
+        const input = document.getElementById("txtRenameInput");
+        const sub = document.getElementById("renameSubtitle");
+        const err = document.getElementById("renameError");
+        if (err) err.textContent = "";
+
+        if (selected.length === 1) {
+            if (sub) sub.textContent = "Enter a new filename (.pdf added automatically)";
+            input.value = PdfName.Base(selected[0].dataset.name) || "Document";
+        } else {
+            if (sub) sub.textContent = "Renaming " + selected.length + " selected files — an enumerated suffix (1), (2)… will be added.";
+            input.value = PdfName.Base(selected[0].dataset.name) || "Document";
+        }
+
+        PageUI.OpenModal("modalRename", "#txtRenameInput");
+        setTimeout(() => input.select(), 30);
+    },
+
+    async ConfirmRenameModal() {
+        const input = document.getElementById("txtRenameInput");
+        const err = document.getElementById("renameError");
+        const cleaned = PdfName.Clean(input.value);
+        if (!cleaned) {
+            if (err) err.textContent = "Please enter a valid file name.";
+            input.focus();
+            return;
+        }
+        const targets = PageUI._renameTargets || [];
+        PageUI.CloseModal("modalRename");
+        await PageUI.ApplyRenameToRows(targets, cleaned);
+    },
+
+    async ApplyRenameToRows(rows, baseName) {
+        if (!rows || rows.length === 0) return;
+        PageUI.ShowLoadingPanel("Renaming…");
+        try {
+            let lastRenamed = "";
+            for (let i = 0; i < rows.length; i++) {
+                const docWrap = rows[i];
+                const newName = (rows.length > 1 ? baseName + " (" + (i + 1) + ")" : baseName) + ".pdf";
+                const pdf = await PDFMaster.GetPdfFromUUID(docWrap.dataset.uuid);
+                if (!pdf) continue;
+
+                pdf.Name = newName;
+                docWrap.dataset.name = newName;
+
+                const lbl = docWrap.querySelector(".doc_lbl");
+                if (lbl) {
+                    lbl.textContent = newName;
+                    lbl.title = newName;
+                }
+
+                if (docWrap.dataset.uuid === PageUI.ActiveUUID) {
+                    PageUI.ActiveFileName = newName;
+                    if (PageUI._viewerSource) PageUI._viewerSource.Name = newName;
+                    if (PageUI.StageFileName) PageUI.StageFileName.textContent = newName;
+                }
+
+                await PDFMaster.UpdatePdfInDB(pdf);
+                lastRenamed = newName;
+            }
+            NotifyToast("success", "Renamed", rows.length > 1 ? rows.length + " files renamed" : lastRenamed);
+        } catch (error) {
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Rename failed", String(error));
+        } finally {
+            PageUI.HideLoadingPanel();
+        }
+    },
+
+    /* ============ DELETE WITH UNDO ============ */
+    async DeleteSingleRow(row) {
+        try {
+            const uuid = row.dataset.uuid;
+            const deletedPdf = await PDFMaster.GetPdfFromUUID(uuid);
+            if (!deletedPdf) return;
+
+            await PDFMaster.DeletePdfFromDB(uuid);
+            const wasActive = uuid === PageUI.ActiveUUID;
+            if (row.parentNode) row.parentNode.removeChild(row);
+            await PageUI.SaveDocumentOrder();
+
+            const remaining = PageUI.GetTiles();
+            if (remaining.length === 0) {
+                PageUI.RemovePdfViewerSource();
+            } else if (wasActive) {
+                const nextPdf = await PDFMaster.GetPdfFromUUID(remaining[0].dataset.uuid);
+                if (nextPdf) await PageUI.ActivateRow(remaining[0], nextPdf);
+            }
+            PageUI.SyncWorkspaceState();
+
+            NotifyToast("info", "Deleted document", deletedPdf.Name, {
+                actionLabel: "Undo",
+                duration: 6000,
+                onAction: async () => {
+                    await PDFMaster.SaveToDB(deletedPdf);
+                    const q = PDFMaster.PdfTable.getAll();
+                    q.onsuccess = async (evt) => {
+                        const list = (evt.target.result || []).slice();
+                        list.sort((a, b) => (a.OrderIndex || 0) - (b.OrderIndex || 0));
+                        const c = new PdfCarrier();
+                        c.PdfList = list;
+                        await PageUI.Populate_FileExplorer(c, deletedPdf);
+                        NotifyToast("success", "Restored", deletedPdf.Name);
+                    };
+                }
+            });
+        } catch (error) {
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Delete failed", String(error));
+        }
+    },
+
+    /* ============ ROTATE ============ */
+    async BtnRotate_Click() {
+        if (!PageUI.PdfViewerSource) {
+            NotifyToast("info", "No document selected", "Open a PDF first.");
+            return;
+        }
+        PageUI.ShowLoadingPanel("Rotating PDF…");
+        try {
+            PageUI.RotationDegrees = (PageUI.RotationDegrees + 90) % 360;
+            const carrier = new PdfCarrier();
+            carrier.SessionId = PageUI.SessionId;
+
+            const targets = PageUI.ActiveFiles;
+            for (const file of targets) {
+                const pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid);
+                if (pdf) carrier.PdfList.push(pdf);
+            }
+
+            const rsp = await PDFMaster.RotateLocal(carrier);
+            const ok = await PageUI.CheckPdfCarrier_ThenLoad(rsp);
+            if (ok) {
+                NotifyToast("success", "Rotated 90° clockwise", rsp.PdfList[0] ? rsp.PdfList[0].Name : "");
+            }
+        } catch (error) {
+            PageUI.HideLoadingPanel();
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Rotate failed", String(error));
+        }
+    },
+
+    /* ============ SPLIT ============ */
+    ShowSplitForm() {
+        if (!PageUI.PdfViewerSource) {
+            NotifyToast("info", "No document selected", "Open a PDF first.");
+            return;
+        }
+        document.getElementById("splitFileName").textContent = PageUI.GetSaveFileName();
+        document.getElementById("splitPageMeta").textContent = PageUI.PageCount === 1 ? "1 page" : PageUI.PageCount + " pages";
+        document.getElementById("txtSplitPages").value = "";
+        document.getElementById("splitError").textContent = "";
+        PageUI.OpenModal("modalSplit", "#txtSplitPages");
+    },
+
+    Split_BurstPages() {
+        const count = PageUI.PageCount;
+        const arr = [];
+        for (let i = 1; i <= count; i++) arr.push(String(i));
+        document.getElementById("txtSplitPages").value = arr.join(", ");
+    },
+
+    Split_EvenPages() {
+        const count = PageUI.PageCount;
+        const arr = [];
+        for (let i = 2; i <= count; i += 2) arr.push(String(i));
+        document.getElementById("txtSplitPages").value = arr.join(", ");
+    },
+
+    Split_OddPages() {
+        const count = PageUI.PageCount;
+        const arr = [];
+        for (let i = 1; i <= count; i += 2) arr.push(String(i));
+        document.getElementById("txtSplitPages").value = arr.join(", ");
+    },
+
+    async BtnSplitPdf_Click() {
+        const ranges = document.getElementById("txtSplitPages").value.trim();
+        const err = document.getElementById("splitError");
+        if (!ranges) {
+            err.textContent = "Enter at least one page or range (e.g., 1-2, 3).";
+            document.getElementById("txtSplitPages").focus();
+            return;
+        }
+        err.textContent = "";
+        PageUI.CloseModal("modalSplit");
+        PageUI.ShowLoadingPanel("Splitting PDF…");
+
+        try {
+            const carrier = new PdfCarrier();
+            carrier.SessionId = PageUI.SessionId;
+            const pdf = await PDFMaster.GetPdfFromUUID(PageUI.ActiveUUID);
+            if (!pdf) throw new Error("Active PDF not found.");
+            carrier.PdfList.push(pdf);
+
+            const rsp = await PDFMaster.SplitLocal(carrier, ranges);
+            const ok = await PageUI.CheckPdfCarrier_ThenLoad(rsp);
+            if (ok) {
+                NotifyToast("success", "Split complete", rsp.PdfList.length + " document(s) created");
+            }
+        } catch (error) {
+            PageUI.HideLoadingPanel();
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Split failed", String(error));
+        }
+    },
+
+    /* ============ MERGE ============ */
+    async BtnMerge_Click() {
+        const targets = PageUI.ActiveFiles;
+        if (targets.length < 2) {
+            NotifyToast("info", "Select 2+ documents", "Check at least two PDFs in the sidebar to merge them in list order.");
+            return;
+        }
+
+        PageUI.ShowLoadingPanel("Merging " + targets.length + " PDFs…");
+        try {
+            const carrier = new PdfCarrier();
+            carrier.SessionId = PageUI.SessionId;
+
+            // Preserve live sidebar DOM order!
+            for (const row of targets) {
+                const pdf = await PDFMaster.GetPdfFromUUID(row.dataset.uuid);
+                if (pdf) carrier.PdfList.push(pdf);
+            }
+
+            const rsp = await PDFMaster.MergeLocal(carrier);
+            const ok = await PageUI.CheckPdfCarrier_ThenLoad(rsp);
+            if (ok && rsp.PdfList[0]) {
+                NotifyToast("success", "Merged " + targets.length + " PDFs", rsp.PdfList[0].Name + " (" + rsp.PdfList[0].PageCount + " pp)");
+            }
+        } catch (error) {
+            PageUI.HideLoadingPanel();
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Merge failed", String(error));
+        }
+    },
+
+    /* ============ PROTECT PDF (AES-256) ============ */
+    ShowProtectorForm() {
+        if (!PageUI.PdfViewerSource) {
+            NotifyToast("info", "No document selected", "Open a PDF first.");
+            return;
+        }
+
+        // Lazy-load AES-256 engine while user enters password
+        PdfMaster.LoadEncryptLibrary().catch((err) => PDFMaster.LogError(err));
+
+        const src = PageUI.PdfViewerSource;
+        const name = PageUI.GetSaveFileName();
+        document.getElementById("protectFileName").textContent = name;
+        const metaParts = [
+            PageUI.PageCount ? PageUI.PageCount + " pp" : "",
+            formatBytes(estimatePdfBytes(src))
+        ].filter(Boolean).join(" · ");
+        document.getElementById("protectFileMeta").textContent = metaParts;
+
+        // Reset inputs & lock approved defaults: Allow printing ON, Copying OFF, Modifying OFF
+        const pw1 = document.getElementById("txtPassword");
+        const pw2 = document.getElementById("txtPassword2");
+        pw1.value = "";
+        pw2.value = "";
+        pw1.type = "password";
+        pw2.type = "password";
+        ["btnTogglePw1", "btnTogglePw2"].forEach((id) => {
+            const b = document.getElementById(id);
+            if (b) {
+                b.setAttribute("aria-pressed", "false");
+                b.setAttribute("aria-label", "Show password");
+                const u = b.querySelector("use");
+                if (u) u.setAttribute("href", "#i-eye");
+            }
+        });
+
+        document.getElementById("permPrint").checked = true;
+        document.getElementById("permCopy").checked = false;
+        document.getElementById("permModify").checked = false;
+        document.getElementById("protectError").textContent = "";
+        PageUI.UpdatePasswordFeedback();
+
+        PageUI.OpenModal("modalProtect", "#txtPassword");
+    },
+
+    UpdatePasswordFeedback() {
+        const pw1 = document.getElementById("txtPassword").value;
+        const pw2 = document.getElementById("txtPassword2").value;
+        const bars = document.getElementById("pwStrengthBars");
+        const lbl = document.getElementById("pwStrengthLabel");
+        const match = document.getElementById("pwMatchMsg");
+
+        const { score, label } = scorePassword(pw1);
+        bars.className = "bars" + (score > 0 ? " s" + score : "");
+        lbl.textContent = label;
+
+        if (!pw2) {
+            match.textContent = "";
+            match.className = "match";
+        } else if (pw1 === pw2) {
+            match.textContent = "✓ Passwords match";
+            match.className = "match ok";
+        } else {
+            match.textContent = "✕ Passwords don’t match";
+            match.className = "match bad";
+        }
+    },
+
+    TogglePasswordVisibility(inputId, btnId) {
+        const inp = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        if (!inp || !btn) return;
+        const showing = inp.type === "text";
+        inp.type = showing ? "password" : "text";
+        btn.setAttribute("aria-pressed", String(!showing));
+        btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        const u = btn.querySelector("use");
+        if (u) u.setAttribute("href", showing ? "#i-eye" : "#i-eyeoff");
+    },
+
+    async BtnProtect_Click() {
+        const pw1El = document.getElementById("txtPassword");
+        const pw2El = document.getElementById("txtPassword2");
+        const errEl = document.getElementById("protectError");
+        const pw1 = pw1El.value;
+        const pw2 = pw2El.value;
+
+        if (!pw1) {
+            errEl.textContent = "Please enter a password.";
+            pw1El.focus();
+            return;
+        }
+        if (pw1 !== pw2) {
+            errEl.textContent = "Passwords don’t match. Please check and try again.";
+            pw2El.focus();
+            return;
+        }
+        errEl.textContent = "";
+
+        const allowPrinting = document.getElementById("permPrint").checked;
+        const allowCopying = document.getElementById("permCopy").checked;
+        const allowModifying = document.getElementById("permModify").checked;
+
+        PageUI.CloseModal("modalProtect");
+        PageUI.ShowLoadingPanel("Encrypting with AES-256…");
+
+        try {
+            const carrier = new PdfCarrier();
+            carrier.SessionId = PageUI.SessionId;
+
+            const targets = PageUI.ActiveFiles;
+            for (const row of targets) {
+                const pdf = await PDFMaster.GetPdfFromUUID(row.dataset.uuid);
+                if (pdf) carrier.PdfList.push(pdf);
+            }
+
+            const rsp = await PDFMaster.ProtectLocal(carrier, pw1, {
+                allowPrinting,
+                allowCopying,
+                allowModifying,
+                allowAnnotating: allowModifying,
+                allowFillingForms: allowModifying
+            });
+
+            const ok = await PageUI.CheckPdfCarrier_ThenLoad(rsp);
+            if (ok && rsp.PdfList[0]) {
+                NotifyToast("success", "Protected with AES-256", rsp.PdfList[0].Name);
+            }
+        } catch (error) {
+            PageUI.HideLoadingPanel();
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Encryption failed", String(error));
+        }
+    },
+
+    /* ============ SAVE, SAVE ALL ZIP, PRINT, SHARE ============ */
+    async BtnSave_Click() {
+        if (!PageUI.FileUrl) {
+            NotifyToast("info", "No document selected", "Open a PDF first.");
+            return;
+        }
+        const saveName = PageUI.GetSaveFileName();
+        await PDFMaster.Download(PageUI.FileUrl, saveName);
+        NotifyToast("success", "Saved", saveName);
+    },
+
+    async BtnSaveAll_Click() {
+        const tiles = PageUI.GetTiles();
+        if (tiles.length === 0) {
+            NotifyToast("info", "No documents to save", "Open at least one PDF first.");
+            return;
+        }
+
+        PageUI.ShowLoadingPanel("Creating ZIP locally…");
+        try {
+            const carrier = new PdfCarrier();
+            carrier.SessionId = PageUI.SessionId;
+
+            // Save in current sidebar order with live renamed filenames
+            for (const row of tiles) {
+                const pdf = await PDFMaster.GetPdfFromUUID(row.dataset.uuid);
+                if (pdf) {
+                    if (row.dataset.name) pdf.Name = row.dataset.name;
+                    carrier.PdfList.push(pdf);
+                }
+            }
+
+            const res = await PDFMaster.SaveAllLocal(carrier, "PDF-Master-Files.zip");
+            if (res) {
+                NotifyToast("success", "ZIP ready", "PDF-Master-Files.zip · " + res.count + " file" + (res.count === 1 ? "" : "s"));
+            }
+        } catch (error) {
+            PDFMaster.LogError(error);
+            NotifyToast("error", "ZIP failed", String(error));
+        } finally {
+            PageUI.HideLoadingPanel();
+        }
+    },
+
+    BtnPrint_Click() {
+        if (!PageUI.FileUrl) {
+            NotifyToast("info", "No document selected", "Open a PDF first.");
+            return;
+        }
+        const nw = window.open(PageUI.FileUrl, "_blank", "location=0,menubar=0,toolbar=0");
+        if (!nw) {
+            NotifyToast("warning", "Popup blocked", "Allow popups to print this PDF.");
+            return;
+        }
+        nw.addEventListener("afterprint", () => nw.close());
+        nw.addEventListener("load", () => nw.print());
+    },
+
+    async Share_Document() {
+        PageUI.CloseMenu();
+        if (!PageUI.PdfViewerSource) {
+            NotifyToast("info", "No document selected", "Open a PDF to share it.");
+            return;
+        }
+        if (navigator.share) {
+            try {
+                const name = PageUI.GetSaveFileName();
+                const bytes = PdfMaster.DataUrlToBytes(PageUI.PdfViewerSource.Base64Url);
+                const file = new File([bytes], name, { type: "application/pdf" });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: name, files: [file] });
+                    return;
+                }
+                await navigator.share({
+                    title: "PDF Master",
+                    text: "Edit, Merge & Protect PDFs 100% locally in your browser.",
+                    url: location.origin + "/"
+                });
+            } catch (err) {
+                if (err && err.name !== "AbortError") {
+                    NotifyToast("error", "Share failed", String(err));
+                }
+            }
+        } else {
+            NotifyToast("info", "Share unavailable", "Use Save or Save All (ZIP) to share your files.");
+        }
+    },
+
+    /* ============ INSTALL APP ============ */
+    async RequestInstall() {
+        PageUI.CloseMenu();
+        if (AppStatus.IsStandalone()) {
+            NotifyToast("info", "Already installed", "PDF Master is running in standalone app mode.");
+            return;
+        }
+        if (AppStatus.PromptObj) {
+            try {
+                AppStatus.PromptObj.prompt();
+                const result = await AppStatus.PromptObj.userChoice;
+                if (result && result.outcome === "accepted") {
+                    AppStatus.AppInstalled = true;
+                    AppStatus.PromptObj = null;
+                }
+                return;
+            } catch (err) {
+                PDFMaster.LogError(err);
+            }
+        }
+        // Fallback when beforeinstallprompt hasn't fired (iOS Safari, Firefox, etc.)
+        PageUI.OpenModal("modalInstall", "#btnCloseInstall");
+    },
+
+    /* ============ SELECT ALL ============ */
+    ToggleSelectAll() {
+        const checked = PageUI.ChkSelectAll.checked;
+        PageUI.GetTiles().forEach((row) => {
+            const cb = row.querySelector(".row-check");
+            if (cb) cb.checked = checked;
+        });
+        PageUI.SyncWorkspaceState();
+    },
+
+    /* ============ RESOURCE IFRAME & MAINTENANCE ============ */
+    LoadLocalResource(e) {
+        e.preventDefault();
+        PageUI.CloseMenu();
+        const link = e.currentTarget;
+        document.getElementById("iframeTitle").textContent = link.textContent.trim();
+        PageUI.IframeMain.src = link.getAttribute("href");
+        PageUI.IframeWrap.hidden = false;
+    },
+
+    CloseResourceIframe() {
+        PageUI.IframeWrap.hidden = true;
+        PageUI.IframeMain.src = "about:blank";
+    },
+
+    async BtnViewErrors_Click() {
+        PageUI.CloseMenu();
+        const container = document.getElementById("errorLogContent");
+        container.innerHTML = "Loading…";
+        PageUI.OpenModal("modalErrors", "#btnCloseErrors");
+
+        try {
+            const errors = await PDFMaster.GetErrors();
+            if (!errors || errors.length === 0) {
+                container.textContent = "No errors recorded.";
+                PageUI._lastErrorLogJson = JSON.stringify({ ErrorList: [] });
+                return;
+            }
+            const carrier = new ErrorCarrier();
+            carrier.ErrorList = errors;
+            PageUI._lastErrorLogJson = JSON.stringify(carrier);
+
+            container.innerHTML = "";
+            errors.forEach((err) => {
+                const div = document.createElement("div");
+                div.className = "err-row";
+                div.textContent = (err.date || "") + " — " + (err.error || "");
+                container.appendChild(div);
+            });
+        } catch (err) {
+            container.textContent = "Could not load error log.";
+        }
+    },
+
+    RefreshPage() {
+        PageUI.CloseMenu();
+        location.reload();
+    },
+
+    async ClearCache() {
+        PageUI.CloseMenu();
+        if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        NotifyToast("success", "Cache cleared", "Reloading latest version…");
+        setTimeout(() => location.reload(), 600);
+    },
+
+    ClearData() {
+        PageUI.CloseMenu();
+        const req = PDFMaster.PdfTable.clear();
+        req.onsuccess = () => {
+            PageUI.MyFilesContainer.innerHTML = "";
+            PageUI.RemovePdfViewerSource();
+            NotifyToast("success", "Cleared saved documents", "All local documents removed.");
+        };
+    },
+
+    async ClearAll() {
+        PageUI.CloseMenu();
+        try { PDFMaster.PdfTable.clear(); } catch (e) {}
+        try { sessionStorage.clear(); } catch (e) {}
+        await PageUI.ClearCache();
+    },
+
+    /* ============ DRAG-AND-DROP REORDER (100% PRESERVED FIXES!) ============ */
+    ListDragHandlersAttached: false,
+    DragElement: null,
+    DragElementIndex: -1,
+    DragOverTile: null,
+
+    EnsureListDragHandlers() {
+        if (PageUI.ListDragHandlersAttached) return;
+        PageUI.ListDragHandlersAttached = true;
+
+        const onOver = (e) => {
+            if (!PageUI.DragElement) return;
+            if (PageUI.GetTileFromEvent(e)) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        };
+        const onDrop = (e) => {
+            if (!PageUI.DragElement) return;
+            if (PageUI.GetTileFromEvent(e)) return;
+            PageUI.DragElement_Drop(e);
+        };
+        [PageUI.MyFilesContainer, PageUI.FileExplorer].forEach((el) => {
+            el.addEventListener("dragover", onOver);
+            el.addEventListener("drop", onDrop);
+        });
+    },
+
+    GetTileFromEvent(e) {
+        const el = e.target && e.target.nodeType === Node.TEXT_NODE ? e.target.parentNode : e.target;
+        if (!el || !el.closest) return null;
+        const tile = el.closest(".docWrap");
+        return tile && tile.parentNode === PageUI.MyFilesContainer ? tile : null;
+    },
+
+    GetTiles() {
+        return [...PageUI.MyFilesContainer.children].filter((c) => c.classList.contains("docWrap"));
+    },
+
+    ClearTileDragStyles(tile) {
+        if (!tile) return;
+        tile.classList.remove("dragging", "dragOverDoc");
+    },
+
+    DragElement_Start(e) {
+        const tile = PageUI.GetTileFromEvent(e) || (e.currentTarget && e.currentTarget.classList.contains("docWrap") ? e.currentTarget : null);
+        if (!tile) return;
+
+        PageUI.DragElement = tile;
+        PageUI.DragElementIndex = PageUI.GetTiles().indexOf(tile);
+        PageUI.DragOverTile = null;
+
+        if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            try { e.dataTransfer.setData("text/plain", tile.dataset.uuid || ""); } catch (err) {}
+        }
+        tile.classList.add("dragging");
+    },
+
+    DragElement_Over(e) {
+        if (!PageUI.DragElement) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+
+        const tile = PageUI.GetTileFromEvent(e);
+        if (PageUI.DragOverTile && PageUI.DragOverTile !== tile) {
+            PageUI.DragOverTile.classList.remove("dragOverDoc");
+        }
+        if (tile && tile !== PageUI.DragElement) {
+            tile.classList.add("dragOverDoc");
+            PageUI.DragOverTile = tile;
+        } else {
+            PageUI.DragOverTile = null;
+        }
+    },
+
+    DragElement_Leave(e) {
+        const tile = PageUI.GetTileFromEvent(e);
+        if (tile && e.relatedTarget && tile.contains(e.relatedTarget)) return;
+        if (tile && tile !== PageUI.DragElement) {
+            tile.classList.remove("dragOverDoc");
+        }
+    },
+
+    FindTileAfterPoint(y) {
+        const tiles = PageUI.GetTiles().filter((t) => t !== PageUI.DragElement);
+        for (const t of tiles) {
+            const r = t.getBoundingClientRect();
+            if (y < r.top + r.height / 2) return t;
+        }
+        return null;
+    },
+
+    DragElement_Drop(e) {
+        const dragged = PageUI.DragElement;
+        if (!dragged || !(dragged instanceof Element) || !dragged.classList.contains("docWrap")) {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                e.preventDefault();
+                PageUI.FileSelect_Change(e.dataTransfer.files);
+            }
+            return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const container = PageUI.MyFilesContainer;
+        try {
+            const targetTile = PageUI.GetTileFromEvent(e);
+            if (targetTile && targetTile !== dragged) {
+                const tiles = PageUI.GetTiles();
+                const from = tiles.indexOf(dragged);
+                const to = tiles.indexOf(targetTile);
+                if (from > to) targetTile.before(dragged);
+                else targetTile.after(dragged);
+            } else if (!targetTile) {
+                const before = PageUI.FindTileAfterPoint(e.clientY);
+                if (before) before.before(dragged);
+                else container.appendChild(dragged);
+            }
+            // Safety net: dragged row must always remain a direct child of #myFiles
+            if (dragged.parentNode !== container) container.appendChild(dragged);
+        } catch (error) {
+            PDFMaster.LogError(error);
+            if (dragged.parentNode !== container) container.appendChild(dragged);
+        } finally {
+            PageUI.FinishTileDrag();
+        }
+    },
+
+    FinishTileDrag() {
+        const container = PageUI.MyFilesContainer;
+        const dragged = PageUI.DragElement;
+
+        if (dragged instanceof Element && dragged.classList.contains("docWrap") && dragged.parentNode !== container) {
+            container.appendChild(dragged);
+        }
+
+        PageUI.GetTiles().forEach((t) => PageUI.ClearTileDragStyles(t));
+        container.querySelectorAll(".dragOverDoc").forEach((t) => PageUI.ClearTileDragStyles(t));
+
+        PageUI.DragElement = null;
+        PageUI.DragElementIndex = -1;
+        PageUI.DragOverTile = null;
+
+        PageUI.SaveDocumentOrder();
+    },
+
+    DragElement_End(e) {
+        if (PageUI.DragElement) {
+            PageUI.FinishTileDrag();
+        } else if (e.currentTarget) {
+            PageUI.ClearTileDragStyles(e.currentTarget);
+        }
+    },
+
+    async SaveDocumentOrder() {
+        try {
+            const tiles = PageUI.GetTiles();
+            for (let i = 0; i < tiles.length; i++) {
+                const file = tiles[i];
+                file.dataset.index = String(i);
+                const pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid);
+                if (!pdf) continue;
+                pdf.OrderIndex = i;
+                await PDFMaster.UpdatePdfInDB(pdf);
+            }
+        } catch (error) {
+            PDFMaster.LogError(error);
+        }
+    }
+};

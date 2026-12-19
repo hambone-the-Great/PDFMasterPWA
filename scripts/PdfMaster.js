@@ -1,4 +1,4 @@
-﻿/***********************************************
+/***********************************************
  *  PDF Master PWA
  *  PdfMaster.js  (A javascript class).
  *  Marcus Schuff dba Schuff Software Company
@@ -42,9 +42,7 @@ class PdfMaster {
 
             this.Database.onversionchange = (e) => {
                 this.Database.close(); 
-                alert("Database version changed detected. " +
-                    "Please refresh this page " +
-                    "(Ctrl + R for Windows) (Cmd + R for Mac) (Swipe down for mobile).");
+                NotifyToast("info", "Database updated", "A newer version of PDF Master is ready. Refreshing…");
             };
 
         }
@@ -84,7 +82,7 @@ class PdfMaster {
         this.Connection.onblocked = (event) => {
             // If some other tab is loaded with the database, then it needs to be closed
             // before we can proceed.
-            alert("Please close all other tabs with this site open!");
+            NotifyToast("warning", "Database busy", "Please close other tabs with PDF Master open.");
         };
     }         
 
@@ -203,7 +201,7 @@ class PdfMaster {
                 req.onerror = (e) => {
                     console.log("There was an error saving: " + e.target.result + " in database.");
                     this.LogError(e);
-                    alert(e);
+                    NotifyToast("error", "Storage error", String(e));
                 };
             });
         }
@@ -250,7 +248,7 @@ class PdfMaster {
             let recordCount = await this.GetErrorCount();                       
 
             if (recordCount === 0) {                    
-                alert("No errors found.");
+                NotifyToast("info", "Error Log", "No errors recorded.");
                 return;
             }
 
@@ -474,7 +472,7 @@ class PdfMaster {
                 const pdf = new PDF();
                 pdf.UUID = crypto.randomUUID();
                 pdf.SessionId = src.SessionId;
-                pdf.Name = src.Name.replace(/\.pdf$/i, "") + "_Protected.pdf";
+                pdf.Name = PdfName.Base(src.Name) + "_Protected.pdf";
                 pdf.Base64Url = PdfMaster.BytesToDataUrl(encrypted);
                 pdf.BlobUrl = Base64ToObjectUrl(pdf.Base64Url);
                 pdf.PageCount = src.PageCount;
@@ -536,8 +534,7 @@ class PdfMaster {
                 const pdf = pdfCarrier.PdfList[i];
                 if (!pdf || !pdf.Base64Url) continue;
 
-                let name = (pdf.Name || ("Document " + (i + 1))).replace(/[\\/:*?"<>|]/g, "_");
-                if (!/\.pdf$/i.test(name)) name += ".pdf";
+                let name = PdfName.WithExtension(pdf.Name, "Document " + (i + 1));
 
                 // keep duplicate names from overwriting each other inside the zip
                 if (used.has(name.toLowerCase())) {
@@ -553,7 +550,7 @@ class PdfMaster {
             }
 
             if (Object.keys(files).length === 0) {
-                alert("No files to save.");
+                NotifyToast("info", "Nothing to save", "Add at least one PDF first.");
                 return null;
             }
 
@@ -565,7 +562,7 @@ class PdfMaster {
         catch (error) {
             this.LogError(error);
             console.log(error);
-            alert("There was an error creating the ZIP file.");
+            NotifyToast("error", "ZIP failed", "There was an error creating the ZIP file.");
             return null;
         }
     }
@@ -577,14 +574,15 @@ class PdfMaster {
             //let name = PageUI.OGfilename; 
 
             if (!file) {
-                alert("No file found.");
+                NotifyToast("warning", "No document selected", "Select a PDF before saving.");
                 return;
             }
 
             let resp = await fetch(file);
             let result = await resp.blob();
 
-            PdfMaster.Save(result, name);
+            // Always download with a safe name ending in ".pdf".
+            PdfMaster.Save(result, PdfName.WithExtension(name));
         }
         catch (error) {
             this.LogError(error);

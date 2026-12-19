@@ -46,7 +46,7 @@ class PdfLibHelper {
         let pdf = new PDF();
         pdf.UUID = crypto.randomUUID();
         pdf.SessionId = _pdf.SessionId;
-        pdf.Name = _pdf.Name.replace(".pdf", "") + "_Rotated.pdf";
+        pdf.Name = PdfName.Base(_pdf.Name) + "_Rotated.pdf";
         pdf.Base64Url = url;
         pdf.BlobUrl = Base64ToObjectUrl(url);
         pdf.PageCount = pdfDoc.getPageCount(); 
@@ -85,7 +85,7 @@ class PdfLibHelper {
         let pdf = new PDF(); 
         pdf.UUID = crypto.randomUUID(); 
         pdf.SessionId = pdfList[0].SessionId;        
-        pdf.Name = pdfList[0].Name.replace(".pdf", "") + "_MERGED.pdf";        
+        pdf.Name = PdfName.Base(pdfList[0].Name) + "_MERGED.pdf";        
         pdf.Base64Url = url;
         pdf.BlobUrl = Base64ToObjectUrl(url); 
         pdf.PageCount = newPdfDoc.getPageCount(); //await this.GetPageCount(pdf.BlobUrl);        
@@ -121,7 +121,7 @@ class PdfLibHelper {
 
             const pdfDoc = await PDFLib.PDFDocument.create();
 
-            const newPdfName = _pdf.Name.replace(".pdf", "") + "_SPLIT_" + firstPage + ".pdf"; 
+            const newPdfName = PdfName.Base(_pdf.Name) + "_SPLIT_" + firstPage + ".pdf"; 
 
             pdfDoc.setTitle(newPdfName);
 
