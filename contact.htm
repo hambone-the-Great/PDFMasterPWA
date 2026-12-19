@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+
+    <link href="/styles/content.css" rel="stylesheet" />
+
+    <script src="/scripts/PdfCommon.js"></script>
+    <script src="/scripts/PdfMaster.js"></script>
+
+
+</head>
+<body>
+    <header>
+        <a href="https://schuff.software" target="_blank"><img src="/images/ssc.svg" alt="Schuff Software Company" style="width:50vw;" /></a>
+    </header>
+    <div id="container">
+        <h1>Contact Us</h1>
+
+        <h3>
+            <a href="tel:+19513950832">(951) 395-0832</a>
+        </h3>
+
+        <h3>
+            <a href="https://schuff.software" target="_blank">Schuff.Software</a>
+        </h3>
+
+
+        <form>
+
+            <input id="txtName" name="txtName" type="text" placeholder="Name" />
+            <br />
+            <input id="txtPhone" name="txtPhone" type="tel" placeholder="Phone" />
+            <br />
+            <input id="txtEmail" name="txtEmail" type="email" placeholder="email@address.com" />
+            <br />            
+            <input id="ckbxIncludeErrors" name="ckbxIncludeErrors" type="checkbox" />
+            <label for="ckbxIncludeErrors">Include Error Log</label>
+            <br />
+            <div class="textWrap">
+                <textarea id="txtMsg" name="txtMsg" onfocus="highLightParent(this)" onblur="removeHightedParent(this)"  onresize="console.log(e);">Include your questions or comments here.</textarea>
+            </div>
+            <br />
+            <input id="btnSend" type="button" value="Send" onclick="submitForm()" />
+
+        </form>
+
+
+    </div>
+
+    <p id="contactStatus" role="status" aria-live="polite"></p>
+
+    <script>
+
+        const CONTACT_EMAIL = "marcus@schuff.software";
+
+        function clearContent(ctrl) {
+
+            if (ctrl.value === "Include your questions or comments here.") {
+                ctrl.value = "";
+                ctrl.style.color = "#000";
+            }
+        }        
+
+        function highLightParent(ctrl) {
+            clearContent(ctrl);
+            ctrl.parentNode.classList.add("focus"); 
+        }
+
+        function removeHightedParent(ctrl) {
+            ctrl.parentNode.classList.remove("focus"); 
+            if (ctrl.value === "") {
+                ctrl.value = "Include your questions or comments here."; 
+                ctrl.style.color = "#999";
+            }
+        }
+
+        // Reads the local error log straight from IndexedDB (nothing is uploaded).
+        function getLocalErrorLog() {
+
+            return new Promise((resolve) => {
+
+                let req;
+                try {
+                    req = indexedDB.open(PdfMaster.DB_NAME, PdfMaster.DB_VERSION);
+                }
+                catch (e) {
+                    resolve([]);
+                    return;
+                }
+
+                req.onerror = () => resolve([]);
+
+                req.onsuccess = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(PdfMaster.ERROR_TABLE_NAME)) {
+                        db.close();
+                        resolve([]);
+                        return;
+                    }
+                    const all = db.transaction([PdfMaster.ERROR_TABLE_NAME], "readonly")
+                        .objectStore(PdfMaster.ERROR_TABLE_NAME).getAll();
+                    all.onsuccess = () => { db.close(); resolve(all.result || []); };
+                    all.onerror = () => { db.close(); resolve([]); };
+                };
+            });
+        }
+
+        // No server any more: open the user's email app with the message pre-filled.
+        async function submitForm() {
+
+            const name = document.querySelector("#txtName").value.trim();
+            const phone = document.querySelector("#txtPhone").value.trim();
+            const email = document.querySelector("#txtEmail").value.trim();
+
+            let msg = document.querySelector("#txtMsg").value.trim();
+            if (msg === "Include your questions or comments here.") msg = "";
+
+            const lines = [];
+            if (msg) lines.push(msg, "");
+            lines.push("---");
+            if (name) lines.push("Name: " + name);
+            if (phone) lines.push("Phone: " + phone);
+            if (email) lines.push("Email: " + email);
+            lines.push("Browser: " + navigator.userAgent);
+
+            let includeErrorLog = document.querySelector("#ckbxIncludeErrors").checked;
+            let logNote = "";
+
+            if (includeErrorLog) {
+
+                const errors = await getLocalErrorLog();
+
+                if (errors.length > 0) {
+                    lines.push("", "Error log:");
+                    // Keep the mailto link within a safe length for email apps.
+                    const recent = errors.slice(-20);
+                    for (const err of recent) {
+                        lines.push((err.date ? new Date(err.date).toLocaleString() : "") + "  " + String(err.error || "").slice(0, 300));
+                    }
+                    logNote = " Your error log was added to the email.";
+                }
+                else {
+                    logNote = " No errors were found in the local error log.";
+                }
+            }
+
+            const subject = "PDF Master feedback" + (name ? " from " + name : "");
+            const href = "mailto:" + CONTACT_EMAIL
+                + "?subject=" + encodeURIComponent(subject)
+                + "&body=" + encodeURIComponent(lines.join("\r\n"));
+
+            document.querySelector("#contactStatus").textContent =
+                "Opening your email app..." + logNote + " If nothing opens, email " + CONTACT_EMAIL + " directly.";
+
+            // Works whether the contact page is opened directly or inside the app's iframe.
+            const link = document.createElement("a");
+            link.href = href;
+            link.target = "_top";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
+    </script>
+</body>
+</html>

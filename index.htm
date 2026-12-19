@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />   
+    <title>PDF Master Web App</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="manifest" href="/manifest.json">
+    <link href="/styles/reset.css" rel="stylesheet" />
+    <link href="/styles/main.css" rel="stylesheet" />
+    <link href="/styles/mobile.css" rel="stylesheet" />
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(reg => {
+
+                console.log("Service Worker Registered! Scope: " + reg.scope);
+
+                const sw = reg.installing || reg.waiting || reg.active;
+                sw.postMessage("The service worker is working!");
+
+            }).catch(error => {
+                console.log("Service Worker Registration Failed: " + error);
+            });
+        }
+    </script>
+
+    <script src="/scripts/PdfCommon.js"></script>
+    <script src="/scripts/pdf-lib.min.js"></script>
+    <script src="/scripts/pdf-lib-helper.js"></script>
+    <script src="/scripts/PdfMaster.js"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta property="og:title" content="PDF Master Web App" />
+    <meta property="og:type" content="app" />
+    <meta property="og:url" content="https://pdfmaster.azurewebsites.net/" />
+    <meta property="og:image" content="https://pdfmaster.azurewebsites.net/images/pdf-master.png" />
+    <meta property="og:image:secure_url" content="https://pdfmaster.azurewebsites.net/images/pdf-master.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:description" content="A Web App Version of PDF Master by Schuff Software Company; a PDF manipulation program that allows you to split, merge, rotate and password protect PDF files." />
+    <meta property="og:determiner" content="the" />
+    <meta property="fb:app_id" content="220064617751815" />
+    <meta property="twitter:title" content="PDF Master" />
+    <meta property="twitter:description" content="A Web App Version of PDF Master by Schuff Software Company; a PDF manipulation program that allows you to split, merge, rotate and password protect PDF files." />
+    <meta property="twitter:url" content="https://pdfmaster.azurewebsites.net/" />
+    <meta property="twitter:image" content="https://pdfmaster.azurewebsites.net/images/pdf-master.png" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:site" content="@SchuffSoftware" />
+    <meta property="twitter:creator" content="@MarcusSchuff" />
+
+</head>
+<body>
+
+    <header>
+        <nav>
+            <!--<img id="navLogo" src="/images/pdf-master-512.png" alt="PDF Master Logo featured." />-->
+            <ul>
+                <li class="has_submenu">
+                    <span>File</span>
+                    <ul>
+                        <li><a onclick="PageUI.ResetForm()">Home</a></li>
+                        <li id="btnInstallApp"><a>Install</a></li>
+                        <li><a onclick="PageUI.UploadControl.click()">Open</a></li>
+                        <li><a onclick="PageUI.BtnDelete_Click()">Delete</a></li>
+                        <li><a onclick="PageUI.BtnRename_Click()">Rename</a></li>
+                        <li><a onclick="PageUI.BtnRotate_Click()">Rotate</a></li>
+                        <li><a onclick="PageUI.ShowSplitForm()">Split</a></li>
+                        <li><a onclick="PageUI.BtnMerge_Click()">Merge</a></li>
+                        <li><a onclick="PageUI.ShowProtectorForm()">Protect</a></li>
+                        <li><a onclick="PDFMaster.Download(PageUI.FileUrl, PageUI.ActiveFileName)">Save</a></li>
+                        <li><a onclick="PageUI.BtnSaveAll_Click()">Save All</a></li>
+                        <li><a onclick="PageUI.BtnPrint_Click()">Print</a></li>
+                    </ul>
+                </li>
+                <li class="has_submenu">
+                    <span>About</span>
+                    <ul>
+                        <li><a href="/about.htm">About PDF Master</a></li>
+                        <li><a href="/contact.htm">Developer Contact</a></li>
+                        <li><a href="/dependencies.htm">Dependencies</a></li>
+                        <li><a href="/license.htm">License</a></li>
+                        <li><a href="/privacy.htm">Privacy Policy</a></li>
+                        <li><a href="/terms.htm">Terms and Conditions</a></li>
+                    </ul>
+                </li>
+                <li class="has_submenu">
+                    <span>Help</span>
+                    <ul>                        
+                        <li><a id="btnViewErrors">View Error Log</a></li>
+                        <li><a href="/user-instructions.htm">User Instructions</a></li>
+                        <li><a href="/contact.htm">Contact Support</a></li>
+                        <li><a onclick="PageUI.ResetForm()">Reset App</a></li>
+                        <li><a onclick="PageUI.RefreshPage()">Refresh App</a></li>
+                        <li><a onclick="PageUI.ClearCache()">Clear Cache</a></li>
+                        <li><a onclick="PageUI.ClearData()">Clear Data</a></li>
+                        <li><a onclick="PageUI.ClearSession()">Clear Session</a></li>
+                        <li><a onclick="PageUI.ClearAll()">Clear All &amp; Refresh</a></li>
+
+                    </ul>
+                </li>
+                <li><a id="btnRefreshPdf" onclick="PageUI.RefreshPage()" title="Refresh"></a></li>
+                <li><a id="btnShare" onclick="PageUI.Share_Document()" title="Share"></a></li>
+                <li>
+                    <span title="Page Count" id="lblPageCount"></span>
+                </li>
+            </ul>
+            <div id="btnPnlFlasher">...</div>
+        </nav>
+    </header><div id="sidepnl">
+        <input id="btnOpenCamera" type="button" value="Scan with Camera" />
+        <input id="btnUploadImage" type="button" value="Image to PDF" />
+        <!--<input id="" type="button" value="Save to Google Drive" />
+        <input id="" type="button" value="Save to OneDrive" />
+        <input id="" type="button" value="Send with Dropbox" />
+        <input id="" type="button" value="Sign with DocuSign" />-->
+    </div>
+
+    <div id="container">
+
+        <div id="fileExplorerWrap">
+            <div id="btnShowExplorer">&gt;</div>
+            <div id="uploadWrap">
+                <input id="btnUpload" type="button" value="Open" />
+                <input id="btnDelete" type="button" value="Delete" />
+                <input id="btnRefresh" type="button" value="Reload" />
+                <input id="btnReorder" type="button" value="Reorder" />
+                <input id="btnSelectAll" type="button" value="Select All" />
+                <input id="btnSaveAll" type="button" value="Save All" />
+                <input id="fileUploader" class="hidden" type="file" accept=".pdf" multiple />
+            </div>
+            <div id="fileExplorer">
+                <div id="myFiles"></div>
+                <div id="dragPanel">
+                    <h1>Drag and drop your files here!</h1>
+                    <img src="/images/drop.svg" alt="Drop file" />
+                </div>
+            </div>
+        </div><div id="pdfWrap">
+
+            <div id="logoWrap">
+                <h1>PDF Master</h1>
+                <img id="logo2" src="/images/pdf-master.png" alt="PDF Master" />
+                <h4>Created by:</h4>
+                <a href="https://schuff.software" target="_blank"><img id="coLogo" src="/images/ssc.svg" alt="Schuff Software Company" /></a>
+            </div>
+
+            <!-- The PDF Viewer -->
+            <div id="pdfViewer"></div>
+            <!--<object id="pdfViewer" type="application/pdf"></object>-->
+            <!-- We use and iFrame to display the content html pages -->
+            <div id="iframeWrap">
+                <iframe id="iframe_main" width="800" height="600"></iframe>
+            </div>
+
+
+            <div id="loading">
+                <img src="/images/loading.gif" alt="loading" />
+            </div>
+            <div id="refreshPdfBgBtn" onclick="PageUI.RefreshPDF()"></div>
+        </div>
+    </div>
+
+
+
+    <div id="btnWrap">
+        <div id="btnFlasher">^</div>
+        <!--<div id="btnFlasher" onclick="Animations.ShowButtonsWrap()">^</div>-->
+        <input id="btnRename" type="button" value="Rename" />
+        <input id="btnRotate" type="button" value="Rotate" />
+        <input id="btnSplit" type="button" value="Split" />
+        <input id="btnMerge" type="button" value="Merge" />
+        <input id="btnShowProtect" type="button" value="Protect" />
+        <input id="btnSave" type="button" value="Save" />
+        <input id="btnPrint" type="button" value="Print" />
+    </div>
+
+
+
+
+
+    <div id="pnlProtector">
+        <h3>Create a password for your PDF document:</h3>
+        <div><input id="txtPassword" type="password" placeholder="Password" /></div>
+        <div><input id="txtPassword2" type="password" placeholder="Repeat Password" /></div>
+        <div>
+            <input id="btnCancelProtect" type="button" value="Cancel" />
+            <input id="btnProtect" type="button" value="Protect PDF" />
+        </div>
+    </div>
+
+
+    <div id="pnlSplit">
+        <h3>Enter the page numbers you wish to split off into separate documents/files.</h3>
+        <p>Page Count: <span id="lblPageCount"></span></p>
+
+        <div class="splitBtnWrap">
+            <input id="btnBurst" type="button" value="All Pages" />
+            <input id="btnEven" type="button" value="Even Pages" />
+            <input id="btnOdd" type="button" value="Odd Pages" />
+        </div>
+
+        <div><input id="txtSplitPages" type="text" placeholder="Example: 1-3, 4, 5-7, 9-10" /></div>
+
+        <div>
+            <input id="btnCancelSplit" type="button" value="Cancel" />
+            <input id="btnSplitPdf" type="button" value="Split PDF" />
+        </div>
+        <p>(Only the first selected document will be split.)</p>
+    </div>
+
+    <div id="cameraWrap">
+        <div id="pnlCamera">
+            <div id="btnFlash"></div>
+            <video id="vidCam">
+                Video not working.
+            </video>
+            <div class="cameraBtnWrapper">
+                <button id="btnCancelScan">Cancel</button>
+                <button id="btnCapture">Capture</button>
+                <!--<button id="btnZoomIn">Zoom In</button>
+                <button id="btnZoomOut">Zoom Out</button>-->
+            </div>
+        </div>
+
+        <canvas id="canvas"></canvas>
+
+        <div id="pnlImageDisplay">
+            <img id="imgPreview" alt="Image Preview" />
+            <div id="imgBtns">
+                <button id="btnRetake">New</button>
+                <button id="btnSaveImg">Save as PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <input id="ActivePdfExistsInDB" type="hidden" />
+    <input id="ActiveUUID" type="hidden" />
+    <input id="FileUrl" type="hidden" />
+    <input id="RotationDeg" type="hidden" />
+    <input id="ActiveFileName" type="hidden" />
+    <input id="PageCount" type="hidden" />
+    <input id="SessionId" type="hidden" />
+    <input id="ReorderActive" type="hidden" value="false" />
+    <input id="AppInstalled" type="hidden" value="false" />
+    <input id="InstallPrompted" type="hidden" value="false" />
+
+    <script src="/scripts/main.js"></script>
+    <script src="/scripts/menu.js"></script>
+    <script src="/scripts/animations.js"></script>
+    <script src="/scripts/camera_class.js"></script>
+    <script src="/scripts/camera.js"></script>
+    <script src="/scripts/imageHelper.js"></script>
+    <script src="/scripts/startup.js"></script>
+    <script src="/scripts/pwa-installer.js"></script>
+</body>
+</html>

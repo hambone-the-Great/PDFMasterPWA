@@ -1,0 +1,29 @@
+﻿
+html, body {
+    background-color:#fff;
+}
+
+#errorContent {
+    width: 90vw;
+    height: 90vh;
+    padding: 2vh 3vw;
+    background-color: #fff;
+    text-align: center;
+}
+
+#errorContent table {
+    border-collapse: collapse;
+    border:1px solid #000;
+    width:85%; 
+    margin:0 auto; 
+}
+
+#errorContent table tr td,
+#errorContent table tr th {
+    border:1px solid #000;
+    padding:0.5em 1em;
+}
+
+#errorContent table tr:nth-child(even) {
+    background-color:#ccc; 
+}

@@ -1,0 +1,42 @@
+{
+  "lang": "en-us",
+  "name": "PDF Master Web App",
+  "short_name": "PDF Master",
+  "description": "PDF Master Web App by Schuff Software Company; a PDF manipulation program that allows you to create, split, merge, rotate, and password protect PDF files.",
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#8b0000",
+  "orientation": "any",
+  "display": "standalone",
+  "categories": [ "office", "productivity", "work", "utilities" ],
+  "icons": [
+    {
+      "src": "/images/pdf-master-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/images/pdf-master-android-screenshot.png",
+      "sizes": "1025x2048",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Android Screenshot of PDF Master PWA."
+    },
+    {
+      "src": "/images/pdf-master-iphone-screenshot.png",
+      "sizes": "1025x2048",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "iPhone Screenshot of PDF Master PWA"
+    },
+    {
+      "src": "/images/pdf-master-laptop-screenshot.png",
+      "sizes": "3840x2060",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Laptop Screenshot of PDF Master PWA."
+    }
+  ]
+}

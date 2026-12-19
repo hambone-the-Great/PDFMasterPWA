@@ -1,0 +1,163 @@
+﻿@media (max-width: 820px) and (orientation: portrait) {
+    /* CSS rules for portrait mode go here */
+
+
+
+    nav ul li {
+        /*Navigation List Item styles*/
+/*        display: inline-block;
+        margin: 0px 0px;*/
+        padding: 8px 5px;
+        /*vertical-align:bottom;*/
+    }
+
+    nav ul li span {
+        /*font-size:0.7em; */
+    }
+
+    input[type=button],
+    input[type=submit],
+    .button {
+        font-size: 1.5em;
+        margin: 5px 10px;
+        border-radius: 1vw;
+    }
+
+
+    #fileExplorerWrap {
+        width: 0;
+    }
+
+    #fileExplorer #myFiles {
+        margin-top: 10vh;
+    }
+
+    #pdfWrap {
+        width: 100vw;
+    }
+
+    #uploadWrap {
+        width: 0;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+        #uploadWrap::-webkit-scrollbar {
+            display: none;
+        }
+
+        #uploadWrap input[type=button] {
+            font-size: 0.8em;
+            padding: 0.5em 0.80em;
+        }
+
+    #sidepnl {
+        width: 50vw;
+        right: 0em;
+    }
+
+    #btnPnlFlasher {
+    }
+
+    #btnWrap {
+        width: 83%;
+        left: 2vw;
+        margin: 0 auto;
+        text-align: center;
+        opacity: 1;
+        padding: 1em 1.5em;
+        overflow-x: scroll;
+        border-radius: 1em;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+        #btnWrap::-webkit-scrollbar {
+            display: none;
+        }
+
+        #btnWrap input[type=button] {
+            font-size: 1.2em;
+            padding: 0.5em 1em;
+            border-radius: 0.5em;
+            margin: 0 0.5em;
+        }
+
+
+    #btnFlasher {
+        margin-top: -46px;
+        margin-left: 30vw;
+    }
+
+    #logo2 {
+        width: 80%;
+        height: auto;
+    }
+
+    #coLogo {
+        width: 70vw;
+        height: auto;
+    }
+
+    #pdfWrap #logoWrap {
+        padding: 0.1vw;
+    }
+
+    #btnShowExplorer {
+        position: fixed;
+        margin-top: 102px;
+        margin-left: 0;
+        display: block;
+        width: auto;
+        background-color: #fff;
+        /*background: linear-gradient(to right, #777, #fff 45%);*/
+        padding: 10px 5px;
+        text-align: center;
+        font-size: 1em;
+        line-height: 1em;
+        border-radius: 0px 5px 5px 0px;
+        opacity: 1;
+        cursor: pointer;
+        padding: 1.5em 10px;
+        box-shadow: 4px 0px 4px rgb(51 51 51 / 0.3), 3px 4px 4px rgb(51 51 51 / 0.3), 3px -4px 4px rgb(51 51 51 / 0.3);
+    }
+
+    #fileExplorer #myFiles .docWrap {
+        min-width: 30px;
+        width: 15%;
+    }
+
+    #fileExplorer #myFiles .doc {
+        height: 5vh;
+    }
+
+
+
+    #pnlProtector,
+    #pnlSplit {
+        width: 95%;
+        top: 5%;
+        left: 1%;
+        min-width: 0;
+        padding: 0.5vw;
+    }
+
+
+    #loading {
+        left:0; 
+        top: 0; 
+        width: 100vw;
+        height:100vh;
+    }
+
+
+
+}
+
+
+
+@media (min-width: 1080px) and  (orientation: landscape) {
+    /* CSS rules for landscape mode go here */
+
+}
+
