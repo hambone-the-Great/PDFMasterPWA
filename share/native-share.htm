@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PDF Master — Share PDFs Straight From Your Device</title>
+<meta name="theme-color" content="#0B0E14" />
+<link rel="icon" type="image/svg+xml" href="/images/pdf-master-mark.svg" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<meta name="description" content="Share PDFs straight from your device's native share sheet — AirDrop, Nearby Share, Bluetooth, Signal, WhatsApp, Messenger, iMessage, or Google Messages. No cloud links, zero uploads, free, no account." />
+<link rel="canonical" href="https://pdfmaster.azurewebsites.net/share/native-share.htm" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content="PDF Master" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://pdfmaster.azurewebsites.net/share/native-share.htm" />
+<meta property="og:title" content="PDF Master — Share PDFs Straight From Your Device" />
+<meta property="og:description" content="Share PDFs straight from your device's native share sheet — AirDrop, Nearby Share, Bluetooth, Signal, WhatsApp, Messenger, iMessage, or Google Messages. No cloud links, zero uploads, free, no account." />
+<meta property="og:image" content="https://pdfmaster.azurewebsites.net/share/share-native-share.png" />
+<meta property="og:image:secure_url" content="https://pdfmaster.azurewebsites.net/share/share-native-share.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="2400" />
+<meta property="og:image:height" content="1260" />
+<meta property="og:image:alt" content="PDF Master share card: headline “Share PDFs Straight From Your Device.” with rose-crimson highlight, pills for Native Share Sheet, Zero Uploads, No Account and All Devices, and a native Share PDF sheet showing Contract_Signed.pdf with a 100% Local · AES-256 badge and targets for AirDrop, Nearby Share, Bluetooth, Signal, WhatsApp, iMessage, Google Messages and Messenger." />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@SchuffSoftware" />
+<meta name="twitter:creator" content="@MarcusSchuff" />
+<meta name="twitter:title" content="PDF Master — Share PDFs Straight From Your Device" />
+<meta name="twitter:description" content="Share PDFs straight from your device's native share sheet — AirDrop, Nearby Share, Bluetooth, Signal, WhatsApp, Messenger, iMessage, or Google Messages. No cloud links, zero uploads, free, no account." />
+<meta name="twitter:image" content="https://pdfmaster.azurewebsites.net/share/share-native-share.png" />
+<meta name="twitter:image:alt" content="PDF Master share card: headline “Share PDFs Straight From Your Device.” with rose-crimson highlight, pills for Native Share Sheet, Zero Uploads, No Account and All Devices, and a native Share PDF sheet showing Contract_Signed.pdf with a 100% Local · AES-256 badge and targets for AirDrop, Nearby Share, Bluetooth, Signal, WhatsApp, iMessage, Google Messages and Messenger." />
+<style>
+  :root {
+    --bg: #0B0E14; --card: #121620; --card2: #181D2A; --card3: #232A3B;
+    --border: rgba(148, 163, 184, 0.16); --border2: rgba(148, 163, 184, 0.30);
+    --t1: #F3F4F8; --t2: #C3C9D6; --t3: #9AA3B4;
+    --crimson: #E11D48; --rose: #FB7185;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--t1); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body { min-height: 100vh; background-image:
+      radial-gradient(80% 55% at 50% -10%, rgba(244, 63, 94, 0.14), transparent 65%),
+      radial-gradient(50% 40% at 100% 30%, rgba(225, 29, 72, 0.14), transparent 60%); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 18px 40px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--t1); font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; display: block; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35); }
+  .badge { font-size: 12px; font-weight: 600; color: #A7F3D0; background: rgba(52, 211, 153, 0.10); border: 1px solid rgba(52, 211, 153, 0.28); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+  .hero { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; margin-bottom: 28px; }
+  .hero-copy { text-align: center; }
+  h1 { margin: 0 0 14px; font-size: clamp(32px, 6.4vw, 54px); line-height: 1.06; letter-spacing: -0.034em; font-weight: 800; }
+  h1 span { display: block; }
+  h1 .hl { background: linear-gradient(92deg, #FB7185 0%, #F43F5E 50%, #E11D48 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.32)); }
+  .hero p { margin: 0 auto 22px; max-width: 560px; color: var(--t2); font-size: clamp(15px, 2.6vw, 18px); line-height: 1.5; }
+  .cta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; border-radius: 12px; font-family: inherit; font-size: 15.5px; font-weight: 700; text-decoration: none; border: 1px solid transparent; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: linear-gradient(135deg, #F43F5E, #E11D48); color: #FFFFFF; box-shadow: 0 8px 24px rgba(225, 29, 72, 0.32); }
+  .btn-primary:hover { box-shadow: 0 10px 28px rgba(225, 29, 72, 0.45); transform: translateY(-1px); }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid #FB7185; outline-offset: 3px; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 460px; margin: 0 auto; }
+  .stat { display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 16px; border-radius: 16px; text-align: left;
+    background: linear-gradient(180deg, rgba(30, 35, 48, 0.82), rgba(18, 22, 32, 0.76)); border: 1px solid rgba(52, 211, 153, 0.26);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px rgba(0, 0, 0, 0.35); }
+  .stat b { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; min-width: 40px; background-image: linear-gradient(180deg, #A7F3D0, #34D399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat span { font-size: 15.5px; font-weight: 650; color: #E5E7EB; }
+  .visual { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 300px; padding-top: 8px; }
+  .desk { width: 86%; max-width: 600px; border-radius: 14px; overflow: hidden; background: #0B0E14; border: 1px solid rgba(203, 213, 225, 0.24);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 30px 60px -16px rgba(0,0,0,.85), 0 0 70px rgba(225, 29, 72, 0.22); transform: perspective(1600px) rotateY(-6deg) rotate(1deg); margin-right: 8%; }
+  .chrome { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: linear-gradient(#1B2130, #151A26); border-bottom: 1px solid rgba(148,163,184,.16); }
+  .chrome i { width: 8px; height: 8px; border-radius: 50%; }
+  .chrome i:nth-child(1){ background:#F87171 } .chrome i:nth-child(2){ background:#FBBF24 } .chrome i:nth-child(3){ background:#34D399 }
+  .chrome span { margin-left: 8px; flex: 1; max-width: 230px; height: 15px; border-radius: 999px; background: rgba(148,163,184,.12); font-size: 9.5px; line-height: 15px; color: #9AA3B4; text-align: center; }
+  .desk img { display: block; width: 100%; height: auto; }
+  .phone { position: absolute; right: 2%; bottom: -10px; width: 27%; max-width: 170px; padding: 5px; border-radius: 28px;
+    background: linear-gradient(155deg, #3A4152 0%, #1E2433 30%, #0B0E14 70%); border: 1px solid rgba(203,213,225,.42); transform: rotate(3deg);
+    box-shadow: 0 0 0 2px #05070B, 0 30px 50px -10px rgba(0,0,0,.9), 0 0 50px rgba(244,63,94,.24); }
+  .phone .screen { position: relative; border-radius: 23px; overflow: hidden; background: #0B0E14; }
+  .phone img { display: block; width: 100%; height: auto; }
+  .phone .isl { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: 42px; height: 12px; border-radius: 999px; background: #05070B; }
+  .modal-shot { display: block; width: min(100%, 380px); height: auto; border-radius: 20px; margin: 0 auto;
+    filter: drop-shadow(0 30px 50px rgba(0,0,0,.7)) drop-shadow(0 0 46px rgba(16,185,129,.22)); }
+  .features { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 8px 0 28px; }
+  .feat { background: linear-gradient(165deg, rgba(24, 29, 42, 0.92), rgba(18, 22, 32, 0.96)); border: 1px solid var(--border); border-radius: 18px; padding: 18px 18px 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32); }
+  .feat .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 12px; background: rgba(225, 29, 72, 0.12); border: 1px solid rgba(251, 113, 133, 0.30); }
+  .feat .ic svg { width: 20px; height: 20px; }
+  .feat h2 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.01em; }
+  .feat p { margin: 0; color: var(--t2); font-size: 14.5px; line-height: 1.5; }
+  .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 22px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 15px 0 12px; border-radius: 999px; font-size: 14.5px; font-weight: 650; color: #E5E7EB; white-space: nowrap;
+    background: rgba(24,29,42,.78); border: 1px solid rgba(251,113,133,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+  .pill svg { width: 17px; height: 17px; }
+  .pill.hot { background: linear-gradient(90deg, rgba(225,29,72,.30), rgba(244,63,94,.16)); border-color: rgba(251,113,133,.55); color: #FFE4E6; }
+  .trust { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; border-radius: 16px; margin-bottom: 28px;
+    background: linear-gradient(90deg, rgba(16,185,129,.14), rgba(52,211,153,.06)); border: 1px solid rgba(52,211,153,.32); color: #D1FAE5; font-size: 15px; line-height: 1.5; }
+  .trust svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; }
+  .trust strong { color: #ECFDF5; }
+  .footer-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px; color: var(--t3); font-size: 13.5px; padding-top: 6px; text-align: center; }
+  .footer-strip a { color: var(--rose); font-weight: 650; text-decoration: none; }
+  .footer-strip a:hover { text-decoration: underline; }
+
+  /* Native share sheet visual (matches share-native-share.png) */
+  .visual { align-items: center; }
+  .sheet { position: relative; z-index: 4; width: min(100%, 440px); margin: 0 auto; border-radius: 26px; overflow: hidden; padding: 20px 20px 0;
+    background: linear-gradient(170deg, #1A2030 0%, #141926 45%, #10141D 100%);
+    border: 1px solid rgba(203,213,225,.26); color: #F3F4F8;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 34px 64px -16px rgba(0,0,0,.85), 0 12px 28px rgba(0,0,0,.45), 0 0 80px rgba(225,29,72,.24), 0 0 60px rgba(16,185,129,.12); }
+  .sheet .sh-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .sheet .sh-title { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 750; color: #F8FAFC; letter-spacing: -.015em; }
+  .sheet .sh-title svg { width: 20px; height: 20px; color: #FB7185; }
+  .sheet .sh-x { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.18); color: #C3C9D6; }
+  .sheet .sh-x svg { width: 13px; height: 13px; }
+  .file { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; padding: 12px; background: rgba(11,14,20,.62); border: 1px solid rgba(148,163,184,.18); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+  .file .pdf { position: relative; flex: none; width: 36px; height: 45px; border-radius: 7px; background: #F1F3F7; }
+  .file .pdf::before { content: ""; position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: #E11D48; clip-path: polygon(0 0, 100% 100%, 0 100%); border-bottom-left-radius: 3px; }
+  .file .pdf b { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; color: #B91C1C; font-weight: 800; font-size: 9px; letter-spacing: .02em; }
+  .file .meta { flex: 1; min-width: 0; }
+  .file .meta .nm { font-weight: 700; font-size: 15.5px; color: #F3F4F8; letter-spacing: -.01em; white-space: nowrap; }
+  .file .meta .sz { color: #9AA3B4; font-weight: 500; font-size: 12px; margin-top: 3px; white-space: nowrap; }
+  .file .ok { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border-radius: 999px; font-weight: 700; font-size: 11.5px; color: #D1FAE5; white-space: nowrap;
+    background: linear-gradient(90deg, rgba(16,185,129,.26), rgba(52,211,153,.14)); border: 1px solid rgba(52,211,153,.55); }
+  .file .ok svg { width: 13px; height: 13px; }
+  .lbl { margin: 16px 2px 11px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8B95A8; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 16px; column-gap: 6px; padding-bottom: 18px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+  .tile .ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 18px -4px rgba(0,0,0,.55); }
+  .tile .ic svg { width: 29px; height: 29px; }
+  .tile span { font-size: 12px; font-weight: 600; color: #E5E7EB; line-height: 1.2; max-width: 96px; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -20px; border-top: 1px solid rgba(148,163,184,.14); }
+  .act { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; background: rgba(11,14,20,.35); color: #D1D5DE; font-weight: 600; font-size: 13px; }
+  .act + .act { border-left: 1px solid rgba(148,163,184,.14); }
+  .act svg { width: 16px; height: 16px; }
+  @media (max-width: 480px) { .file .ok { flex-basis: 100%; margin-left: 48px; width: max-content; } .tile .ic { width: 50px; height: 50px; } .tile .ic svg { width: 26px; height: 26px; } }
+  @media (min-width: 860px) {
+    .hero { grid-template-columns: 1.2fr 1fr; gap: 32px; margin: 18px 0 44px; }
+    .hero-copy { text-align: left; }
+    .hero p { margin-left: 0; }
+    .cta-row { justify-content: flex-start; }
+    .stats { margin-left: 0; }
+    .features { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .visual { min-height: 380px; }
+  }
+  @media (max-width: 420px) { .badge { font-size: 11px; padding: 4px 8px; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img src="../images/pdf-master-mark.svg" alt="PDF Master logo" width="34" height="34" />
+        <span>PDF Master</span>
+      </a>
+      <span class="badge">100% Local · Zero Uploads</span>
+    </header>
+
+    <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1><span>Share PDFs Straight</span><span class="hl">From Your Device.</span></h1>
+        <p>No cloud links. No uploading to a stranger's server. Edit, mark up, or encrypt locally, then send through your device's native share sheet. Free, no account, works on all devices.</p>
+        <div class="cta-row"><a class="btn btn-primary" href="/">Open PDF Master &rarr;</a></div>
+      </div>
+      <div class="visual">
+        <div class="sheet" role="img" aria-label="PDF Master native share sheet: Contract_Signed.pdf, badged 100% Local · AES-256, with send targets AirDrop, Nearby Share, Bluetooth, Signal, WhatsApp, iMessage, Google Messages and Messenger">
+    <div class="sh-top"><div class="sh-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4M8.2 13.2l7.6 4"/></svg>Share PDF</div><div class="sh-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div></div>
+    <div class="file"><div class="pdf"><b>PDF</b></div><div class="meta"><div class="nm">Contract_Signed.pdf</div><div class="sz">4 pp · 1.2 MB</div></div><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>100% Local · AES-256</div></div>
+    <div class="lbl">Send with</div>
+    <div class="tiles">
+        <div class="tile"><div class="ic" style="background:linear-gradient(145deg,#5AC8FA,#0A84FF)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M12 20.5 8.6 14.8h6.8z" fill="#fff" stroke="none"/><path d="M8.3 12.2a5.2 5.2 0 0 1 7.4 0"/><path d="M5.6 9.4a9 9 0 0 1 12.8 0"/><path d="M3 6.6a12.8 12.8 0 0 1 18 0"/></svg></div><span>AirDrop</span></div>
+        <div class="tile"><div class="ic" style="background:linear-gradient(145deg,#4F8DF7,#1A56DB)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="6.5" height="15" rx="1.8"/><rect x="15" y="4.5" width="6.5" height="15" rx="1.8"/><path d="M11 9.5h2.2M11 14.5h2.2"/><circle cx="12.1" cy="12" r=".2"/></svg></div><span>Nearby Share</span></div>
+        <div class="tile"><div class="ic" style="background:linear-gradient(145deg,#3B82F6,#1D4ED8)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7.5 17 16.5 12 21V3l5 4.5L7 16.5"/></svg></div><span>Bluetooth</span></div>
+        <div class="tile"><div class="ic" style="background:linear-gradient(145deg,#4C8DFF,#2C6BED)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.3A8 8 0 1 1 20 11.5z"/><path d="M16.2 7.3 7.6 10.4"/></svg></div><span>Signal</span></div>
+        <div class="tile"><div class="ic" style="background:linear-gradient(145deg,#34D97B,#16A34A)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.6a8 8 0 0 1-11.7 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.6z"/><path d="M9.2 8.6c.3-.2.7-.1.9.2l.7 1.3c.1.3.1.6-.1.8l-.4.5c.5 1.1 1.4 2 2.5 2.5l.5-.5c.2-.2.5-.2.8-.1l1.3.7c.3.2.4.6.2.9-.4.7-1.2 1.1-2 1-2.7-.4-5-2.7-5.4-5.4-.1-.8.3-1.6 1-1.9z" fill="#fff" stroke="none"/></svg></div><span>WhatsApp</span></div>
+        <div class="tile"><div class="ic" style="background:linear-gradient(145deg,#5BE36B,#22B33A)"><svg viewBox="0 0 24 24"><path d="M12 4C6.9 4 3 7.3 3 11.4c0 2.3 1.3 4.4 3.4 5.7-.2 1-.8 2-1.8 2.8 1.7-.1 3.2-.7 4.3-1.6.7.2 1.4.3 2.1.3 5.1 0 9-3.3 9-7.2S17.1 4 12 4z" fill="#fff"/></svg></div><span>iMessage</span></div>
+        <div class="tile"><div class="ic" style="background:linear-gradient(145deg,#4C9AFF,#1A73E8)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.2c0 4-3.8 7.2-8.5 7.2-.9 0-1.8-.1-2.6-.4L5 20l1.1-3.3A6.7 6.7 0 0 1 3.5 11.2C3.5 7.2 7.3 4 12 4s8.5 3.2 8.5 7.2z"/><path d="M8.5 10h7M8.5 13h4.5"/></svg></div><span>Google Messages</span></div>
+        <div class="tile"><div class="ic" style="background:linear-gradient(145deg,#A855F7,#5B5BF0 55%,#0A84FF)"><svg viewBox="0 0 24 24"><path d="M12 3.5c-5 0-9 3.6-9 8.1 0 2.5 1.2 4.8 3.2 6.3v3l2.9-1.6c.9.3 1.9.4 2.9.4 5 0 9-3.6 9-8.1s-4-8.1-9-8.1z" fill="#fff"/><path d="m7.6 13.6 3.2-3.4 1.8 1.8 3.8-3.4-3.2 3.5-1.8-1.8z" fill="#7C3AED"/></svg></div><span>Messenger</span></div>
+    </div>
+    <div class="acts"><div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3B4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/><path d="M3 3l18 18"/></svg>No cloud link</div><div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3B4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Or save to Files</div></div>
+  </div>
+      </div>
+    </section>
+
+    <div class="pills" aria-label="Share targets and privacy">
+      <span class="pill hot"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4M8.2 13.2l7.6 4"/></svg>Native Share Sheet</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 8.6 14.8h6.8z"/><path d="M5.6 9.4a9 9 0 0 1 12.8 0"/><path d="M8.3 12.2a5.2 5.2 0 0 1 7.4 0"/></svg>AirDrop &amp; Nearby Share</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7.5 17 16.5 12 21V3l5 4.5L7 16.5"/></svg>Bluetooth</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.2c0 4-3.8 7.2-8.5 7.2-.9 0-1.8-.1-2.6-.4L5 20l1.1-3.3A6.7 6.7 0 0 1 3.5 11.2C3.5 7.2 7.3 4 12 4s8.5 3.2 8.5 7.2z"/></svg>Signal, WhatsApp &amp; Messenger</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.2c0 4-3.8 7.2-8.5 7.2-.9 0-1.8-.1-2.6-.4L5 20l1.1-3.3A6.7 6.7 0 0 1 3.5 11.2C3.5 7.2 7.3 4 12 4s8.5 3.2 8.5 7.2z"/><path d="M8.5 10h7M8.5 13h4.5"/></svg>iMessage &amp; Google Messages</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Zero Uploads</span>
+    </div>
+
+    <section class="features" aria-label="How native sharing works in PDF Master">
+      <article class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4M8.2 13.2l7.6 4"/></svg></div><h2>Your device's share sheet</h2><p>Tap Share and your device's own share menu opens with the active PDF attached. Send it through AirDrop, Nearby Share, Bluetooth, Signal, WhatsApp, Messenger, iMessage, Google Messages, or any app you already use.</p></article>
+      <article class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></div><h2>Edit, mark up, encrypt — then send</h2><p>Merge, split, mark up, or lock the PDF with AES-256 first. Everything happens locally in your browser, and Share sends the finished file as it is.</p></article>
+      <article class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/><path d="M3 3l18 18"/></svg></div><h2>No cloud links, no uploads</h2><p>The file goes straight from your device to theirs. Nothing is uploaded to a stranger's server, and if a browser can't share files, PDF Master downloads the PDF so you can send it from your files.</p></article>
+    </section>
+
+    <div class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg><span><strong>Your PDFs never leave your device until you send them.</strong> Editing, markup, and encryption happen locally in your browser — then the file goes straight to the person you pick. Free, no account.</span></div>
+    </main>
+
+    <footer class="footer-strip">
+      <span>100% client-side</span>
+      <span>&middot;</span>
+      <span>Zero uploads or trackers</span>
+      <span>&middot;</span>
+      <span>Free forever</span>
+      <span>&middot;</span>
+      <a href="/">Open PDF Master &rarr;</a>
+      <span>&middot;</span>
+      <a href="https://schuff-software.com/" rel="noopener">Schuff Software Company</a>
+    </footer>
+  </div>
+  <script src="/scripts/easter-egg.js" defer></script>
+</body>
+</html>
