@@ -1091,6 +1091,53 @@ const PageUI = {
         }
     },
 
+    /* ============ MARKUP ============ */
+    async BtnMarkup_Click() {
+        if (!PageUI.PdfViewerSource) {
+            NotifyToast("info", "No document selected", "Open a PDF first.");
+            return;
+        }
+        if (!window.PdfMarkupStudio) {
+            NotifyToast("error", "Markup unavailable", "Markup module did not load.");
+            return;
+        }
+        try {
+            let uuid = PageUI.ActiveUUID;
+            if (!uuid) {
+                const targets = PageUI.ActiveFiles;
+                if (targets && targets.length > 0) uuid = targets[0].dataset.uuid;
+            }
+            const pdf = uuid ? await PDFMaster.GetPdfFromUUID(uuid) : null;
+            if (!pdf) {
+                NotifyToast("info", "No document selected", "Open a PDF first.");
+                return;
+            }
+            await window.PdfMarkupStudio.Open(pdf, async (markedPdf, count) => {
+                PageUI.ShowLoadingPanel("Saving marked-up PDF…");
+                try {
+                    const rsp = new PdfCarrier();
+                    rsp.SessionId = PageUI.SessionId;
+                    rsp.PdfList.push(markedPdf);
+                    const ok = await PageUI.CheckPdfCarrier_ThenLoad(rsp);
+                    if (ok) {
+                        NotifyToast(
+                            "success",
+                            "Applied " + count + " markup" + (count === 1 ? "" : "s"),
+                            markedPdf.Name || ""
+                        );
+                    }
+                } catch (err) {
+                    PageUI.HideLoadingPanel();
+                    PDFMaster.LogError(err);
+                    NotifyToast("error", "Could not save marked-up PDF", String(err));
+                }
+            });
+        } catch (error) {
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Markup failed", String(error));
+        }
+    },
+
     /* ============ ROTATE ============ */
     async BtnRotate_Click() {
         if (!PageUI.PdfViewerSource) {

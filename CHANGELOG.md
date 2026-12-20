@@ -1,3 +1,11 @@
+## 2026-12-20 — [Hambone] PDF Markup Studio v1 (sw v18)
+- Added a full-bleed **Markup** tool (**Markup** button in the desktop toolbar and mobile action grid) with zero new third-party dependencies — lazy-loads self-hosted PDF.js (`/vendor/pdfjs/`) only when opened and burns markups into PDF bytes via `pdf-lib`.
+- Supports **Pan/Scroll**, **Highlight** (translucent drag rectangle), **Underline** (Shift-snaps horizontal), **Freehand Pen**, **Arrow**, **Box**, **Circle/Oval**, and **Text** callouts (click/tap anywhere to type, Enter to place, drag to reposition).
+- Includes 6 color swatches (Yellow, Crimson, Blue, Green, Black, White) with separate remembered defaults for Highlight (Yellow) vs ink tools (Crimson), `S` / `M` / `L` stroke & text sizing, **Undo** / **Redo** / **Clear**, Zoom (`−`, `Fit`, `+`), and keyboard shortcuts (`Ctrl/Cmd+Z`, `Ctrl/Cmd+Y`, `Escape`).
+- Accurate PDF coordinate burn-in via PDF.js `viewport.convertToPdfPoint()` (handles CropBox/MediaBox offsets and page rotations) and graceful WinAnsi text sanitization.
+- Updated mobile toolbar grid in `styles/mobile.css` to a clean 6×2 layout (Save spans 2 columns) so all 11 toolbar buttons fit without an orphan row or horizontal overflow.
+- Bumped service worker cache to `pdf-master-cache-v18` and precached `/scripts/markup.js` and `/styles/markup.css` (install keeps `new Request(url, { cache: "reload" })`).
+
 ## 2026-12-20 — [Hambone] Refreshed Manifest Screenshots in Dark and Light Mode (sw v17)
 - Recaptured the PWA install screenshots from the current build, showing the transparent PDF Master header icon and the HiDPI mobile PDF.js viewer with its zoom bar and page badge.
 - Added light mode screenshots: `images/screenshot-desktop-light.png` (`1280x800`) and `images/screenshot-mobile-light.png` (`780x1688`), alongside the refreshed dark mode `screenshot-desktop.png` and `screenshot-mobile.png`.
@@ -197,16 +205,3 @@
 - **Client-side AES-256 PDF encryption (`ProtectLocal`):** Vendored self-hosted `@pdfsmaller/pdf-encrypt` 1.2.0 (`vendor/pdf-encrypt.umd.js`), lazy-loaded on Protect. Encrypts PDFs with AES-256 (user password, owner password, and print/copy/modify/annotate/fill-forms permissions) with zero server uploads.
 - **Client-side Save All ZIP (`SaveAllLocal`):** Vendored self-hosted `fflate` 0.8.4 (`vendor/fflate.umd.js`), lazy-loaded on Save All. Zips all open PDFs in the browser and downloads `PDF-Master-Files.zip`.
 - **Client-side error log export:** "Send Error Log" now downloads `PDF-Master-Error-Log.txt` locally instead of emailing via a backend handler.
-
-### Changed
-- **Contact page (`contact.htm`):** Replaced `/contact.ashx` POST with a client-side `mailto:marcus@schuff.software` link that pre-fills feedback details and optional recent error log entries.
-- **Service Worker (`sw.js`):** Bumped cache to `pdf-master-cache-v3`, added `vendor/` assets and licenses to precache, cleaned up old caches on `activate`, and fixed menu "Clear Cache" / "Clear All" to clear all caches.
-- **Local session IDs (`startup.js` / `PdfMaster.js`):** Replaced server `GetSessionId` calls with local `crypto.randomUUID()`.
-- **Local PDF viewer (`main.js`):** Removed Google Docs Viewer upload fallback; always renders from local browser data.
-- **Delete flow (`main.js`):** Fixed a bug where deleting the active PDF left the viewer blank and Save empty; Delete now selects and displays the nearest remaining PDF.
-- **Docs & metadata:** Updated `about.htm` and `dependencies.htm` to reflect 100% in-browser processing (`pdf-lib`, `@pdfsmaller/pdf-encrypt`, `fflate`). Fixed `hreft` typo to `href="/favicon.ico"` in `index.htm`.
-
-### Removed
-- Stripped the entire C# / ASP.NET backend and broken Visual Studio references: `PDF-Master-PWA.sln`, `PDF-Master-PWA.csproj`, `SchuffSharp` and `PDF_Helper` references, `Global.asax*`, `PdfServices.asmx*`, `contact.ashx*`, `handler-upload.ashx*`, `handler-imgUpload.ashx*`, `lib/EmailHelper.cs`, `lib/ErrorLogger.cs`, `Properties/`, `packages.config`, `libman.json`.
-- Removed `Web.config`, `Web.Debug.config`, and `Web.Release.config` (eliminating plaintext secrets from the working tree).
-- Removed dead/unminified files (`ToDo.txt`, `test.htm`, `testing.htm`, unminified `scripts/pdf-lib.js`, `croppr.*`, `new-layout.css`) and the Cloudflare Web Analytics beacon from `index.htm`.

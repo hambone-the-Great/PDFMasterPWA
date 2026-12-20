@@ -1,0 +1,502 @@
+/* ==========================================================================
+   PDF Master PWA — Markup Studio Overlay (Dark & Light Theme Aware)
+   ========================================================================== */
+
+.mk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-stage);
+  color: var(--text-primary);
+  font-family: var(--font);
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mk-overlay[hidden] {
+  display: none !important;
+}
+
+/* ---------- Top Studio Header & Tool Bar ---------- */
+.mk-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: 10;
+}
+
+.mk-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  flex: none;
+}
+
+.mk-doc-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.mk-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.mk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.mk-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.mk-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mk-btn-icon {
+  width: 34px;
+  padding: 0;
+}
+
+.mk-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-on);
+  padding: 0 14px;
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+.mk-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.mk-btn-danger:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.mk-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Secondary Drawing Toolbar ---------- */
+.mk-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  z-index: 9;
+}
+
+.mk-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.mk-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.mk-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--border-subtle);
+  flex: none;
+}
+
+.mk-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.mk-tool svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mk-tool:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.mk-tool.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------- Color Swatches ---------- */
+.mk-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.mk-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  padding: 0;
+  position: relative;
+  flex: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.mk-swatch:hover {
+  transform: scale(1.1);
+}
+
+.mk-swatch.is-active {
+  transform: scale(1.12);
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+}
+
+/* ---------- Size Segmented Control ---------- */
+.mk-sizes {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  flex: none;
+}
+
+.mk-size {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.mk-size:hover {
+  color: var(--text-primary);
+}
+
+.mk-size.is-active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Scrollable PDF Stage ---------- */
+.mk-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 16px 76px;
+}
+
+.mk-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: max-content;
+  margin: 0 auto;
+}
+
+.mk-page-wrap {
+  position: relative;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-page);
+  border-radius: 3px;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mk-pdf-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.mk-draw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.mk-overlay[data-tool="pan"] .mk-draw-canvas {
+  touch-action: pan-x pan-y pinch-zoom;
+  pointer-events: none;
+  cursor: grab;
+}
+
+.mk-overlay[data-tool="text"] .mk-draw-canvas {
+  cursor: text;
+}
+
+.mk-page-num {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(15, 23, 42, 0.65);
+  color: #F8FAFC;
+  font-size: 10.5px;
+  font-weight: 600;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: calc(100vw - 16px);
+}
+
+/* ---------- Inline Floating Text Editor ---------- */
+.mk-text-editor {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+  max-width: calc(100% - 12px);
+}
+
+.mk-text-input {
+  min-width: 140px;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+  resize: both;
+  overflow: hidden;
+  outline: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+.mk-text-input.is-light-ink {
+  background: rgba(17, 24, 39, 0.85);
+}
+
+.mk-text-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-pop);
+}
+
+.mk-text-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mk-text-bar button:hover {
+  background: var(--bg-hover);
+}
+
+.mk-text-bar .mk-text-ok {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
+.mk-text-bar .mk-text-ok:hover {
+  background: var(--accent-hover);
+}
+
+/* ---------- Floating Bottom Pill (Page + Zoom + Item Count) ---------- */
+.mk-floatbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-pop);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: calc(100vw - 16px);
+}
+
+.mk-floatbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mk-floatbar button:hover {
+  background: var(--bg-hover);
+}
+
+.mk-float-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+}
+
+.mk-count-pill {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+/* ---------- Loading State inside Studio ---------- */
+.mk-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 64px 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mk-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: mk-spin 0.75s linear infinite;
+}
+
+@keyframes mk-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Mobile Responsive (< 760px) ---------- */
+@media (max-width: 759px) {
+  .mk-header {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .mk-doc-name {
+    display: none;
+  }
+  .mk-btn {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+  }

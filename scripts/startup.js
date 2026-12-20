@@ -62,6 +62,7 @@
 
     // Document action buttons
     $("btnRename").addEventListener("click", () => PageUI.BtnRename_Click());
+    $("btnMarkup").addEventListener("click", () => PageUI.BtnMarkup_Click());
     $("btnRotate").addEventListener("click", () => PageUI.BtnRotate_Click());
     $("btnSplit").addEventListener("click", () => PageUI.ShowSplitForm());
     $("btnMerge").addEventListener("click", () => PageUI.BtnMerge_Click());
