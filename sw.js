@@ -1,4 +1,4 @@
-const CACHE_NAME = "pdf-master-cache-v9";
+const CACHE_NAME = "pdf-master-cache-v10";
 
 console.log("Service worker started.");
 
@@ -35,6 +35,7 @@ self.addEventListener('install', event => {
             "/scripts/camera_class.js", 
             "/scripts/imageHelper.js",
             "/scripts/startup.js",
+            "/scripts/sw-update.js",
             "/styles/main.css", 
             "/styles/mobile.css", 
             "/styles/content.css", 
@@ -80,7 +81,9 @@ self.addEventListener('install', event => {
             "/vendor/fflate.LICENSE.txt"
         ]);
 
-        await self.skipWaiting();
+        // Unobtrusive updates (same lifecycle as BoozeTracker): do NOT call skipWaiting() on install.
+        // A new version installs and then waits until the user taps "Update now" in the update banner,
+        // which posts { type: "SKIP_WAITING" } (handled below). Active sessions are never interrupted.
 
     })());
 
@@ -149,6 +152,12 @@ self.addEventListener('fetch', event => {
 
 
 self.addEventListener("message", event => {
+
+    // Update banner: activate the waiting worker only when the user chooses to update.
+    if (event.data && event.data.type === "SKIP_WAITING") {
+        self.skipWaiting();
+        return;
+    }
 
     console.log(event.type + ": " + event.data);     
 

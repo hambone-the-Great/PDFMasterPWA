@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-19 — [Hambone] Unobtrusive Update Banner (BoozeTracker-style)
+
+### Changed
+- `sw.js`: a newly installed service worker no longer calls `self.skipWaiting()` on install. It installs and waits, so an open session is never interrupted or reloaded mid-task. Added a `message` handler that calls `self.skipWaiting()` only when the page posts `{ type: "SKIP_WAITING" }` (when the user taps **Update now**). Cache version bumped to `pdf-master-cache-v10`; `/scripts/sw-update.js` added to the precache list.
+- `index.htm`: replaced the inline service worker registration script with `<script src="/scripts/sw-update.js" defer></script>`.
+
+### Added
+- `scripts/sw-update.js`: registers `/sw.js` with `{ scope: "/", updateViaCache: "none" }` and ports BoozeTracker's update lifecycle: detects a waiting worker via `reg.waiting` and `updatefound` -> `installed` (only when the page is already controlled, so a first install is silent); checks for updates when the worker is ready, when the app returns to the foreground (`visibilitychange`), on `pageshow`, on window `focus`, and every 20 minutes while visible, with network `reg.update()` calls throttled to once per 60 s (a worker that is already waiting is always surfaced). Shows a glossy frosted-glass banner, "A new version of PDF Master is ready." with **Update now** and **Later** (`role="status"`, `aria-live="polite"`). **Update now** posts `{ type: "SKIP_WAITING" }` to the waiting worker; `controllerchange` then reloads the page exactly once (the first controller claiming a fresh page does not reload). **Later** hides the banner for the current page session; it reappears on the next load or when the app returns to the foreground while the update is still waiting. The banner waits while a modal, the camera scanner, or the mobile Files drawer is open, or while typing in a field.
+- `styles/main.css`: `.sw-update-banner` styles using PDF Master theme tokens for Obsidian Dark and Light, with a translucent blurred backdrop, specular rim and layered shadow, and a glossy crimson (`#E11D48` / `#BE123C`) **Update now** pill. The banner is a fixed toast centered just below the top bar and toolbar (position measured from the toolbar), so it never covers the toolbar; `z-index: 45` keeps it under the top-bar menu, Files drawer, modals, camera, and toasts. Wraps cleanly at 340px and respects `prefers-reduced-motion`. Zero external dependencies.
+
 ## 2026-12-19 — [Hambone] Social Share Landing Pages & Legacy Image Cleanup
 
 ### Added

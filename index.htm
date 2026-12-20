@@ -48,16 +48,8 @@
   <link href="/styles/main.css" rel="stylesheet" />
   <link href="/styles/mobile.css" rel="stylesheet" />
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function (reg) {
-        var sw = reg.installing || reg.waiting || reg.active;
-        if (sw) sw.postMessage("The service worker is working!");
-      }).catch(function (error) {
-        console.log("Service Worker Registration Failed: " + error);
-      });
-    }
-  </script>
+  <!-- Service worker registration + unobtrusive update banner (BoozeTracker-style waiting worker -> Update now -> reload) -->
+  <script src="/scripts/sw-update.js" defer></script>
 
   <script src="/scripts/PdfCommon.js"></script>
   <script src="/scripts/pdf-lib.min.js"></script>

@@ -1224,3 +1224,142 @@ fieldset.perms legend {
   .sb-delete-all { width: 30px; padding: 0; justify-content: center; }
   .sb-delete-all .sb-delete-all-label { display: none; }
 }
+
+/* ============ SERVICE WORKER UPDATE BANNER ============
+   Unobtrusive frosted-glass toast (same pattern as BoozeTracker). Created by scripts/sw-update.js and
+   placed just below the top bar + toolbar. z-index 45:
+   above content/toolbar, below the mobile Files drawer (90/100), modals (110), camera (130) and toasts (160). */
+.sw-update-banner {
+  position: fixed;
+  top: 114px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: calc(100% - 24px);
+  max-width: 440px;
+  margin: 0;
+  padding: 10px 12px 10px 14px;
+  background: rgba(24, 29, 42, 0.94); /* solid fallback when backdrop-filter is unavailable */
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.25), 0 14px 30px -6px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+  text-align: left;
+  font-family: inherit;
+  animation: swToastIn 220ms ease-out both;
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .sw-update-banner {
+    background: linear-gradient(180deg, rgba(34, 40, 56, 0.72) 0%, rgba(24, 29, 42, 0.58) 52%, rgba(18, 22, 32, 0.66) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+}
+
+[data-theme="light"] .sw-update-banner {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), inset 0 -1px 0 rgba(17, 24, 39, 0.06), 0 0 0 1px rgba(17, 24, 39, 0.08), 0 14px 30px -6px rgba(17, 24, 39, 0.22), 0 4px 12px -2px rgba(17, 24, 39, 0.10);
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  [data-theme="light"] .sw-update-banner {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(248, 249, 251, 0.56) 52%, rgba(243, 244, 246, 0.64) 100%);
+  }
+}
+
+@keyframes swToastIn {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-update-banner { animation: none; }
+}
+
+.sw-update-text {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-primary);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sw-update-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sw-update-btn,
+.sw-update-later {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  min-height: 40px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, filter 0.15s ease;
+}
+
+.sw-update-btn {
+  background: linear-gradient(180deg, #F43F5E 0%, var(--accent) 55%, var(--accent-hover) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 8px var(--accent-glow);
+  color: #FFFFFF;
+  padding: 0 14px;
+  font-weight: 600;
+}
+
+.sw-update-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+  color: #FFFFFF;
+}
+
+.sw-update-btn:disabled {
+  background: var(--accent);
+  color: #FFFFFF;
+  opacity: 0.7;
+  cursor: default;
+}
+
+.sw-update-later {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0 8px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.sw-update-later:hover,
+.sw-update-later:active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.sw-update-btn:focus-visible,
+.sw-update-later:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 349px) {
+  .sw-update-banner { flex-wrap: wrap; }
+  .sw-update-actions { width: 100%; justify-content: flex-end; }
+}
