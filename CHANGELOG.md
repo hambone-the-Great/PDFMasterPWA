@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-19 — [Hambone] Signature Carlton Easter Egg
+
+### Added
+- `images/carlton.gif`: Marcus's signature animated dancing Carlton GIF (350x496, 771 KB), copied from the shared `/workspace/shared-assets/carlton.gif`.
+- `scripts/easter-egg.js`: tiny vanilla JS helper (styles injected inline, zero dependencies). Adds an invisible 36x36 button fixed in the bottom-right corner (`opacity: 0`, `tabindex="-1"`, `aria-hidden="true"`, default cursor, `z-index: 35`, so it sits below toasts, modals, the Files drawer and the camera). Five clicks within a rolling 2.5-second window (the count resets after 2.5 s idle) open a frosted-glass overlay (`backdrop-filter: blur(12px)`, Dark/Light aware) with the Carlton GIF framed on a clean white rounded card and a subtle round Close button. Closes with the X, a backdrop click, or Escape. The GIF `src` is only set the first time the overlay opens, so it is never fetched on normal page loads.
+- `index.htm`, `about.htm`, `contact.htm`, `dependencies.htm`, `license.htm`, `privacy.htm`, `terms.htm`, `user-instructions.htm`, and the 3 `share/*.htm` pages: load `/scripts/easter-egg.js` with `defer` (content pages also work inside the in-app iframe).
+
+### Changed
+- `sw.js`: cache version bumped to `pdf-master-cache-v12`; `/scripts/easter-egg.js` added to the precache list. `carlton.gif` is intentionally **not** precached (lazy-loaded on demand).
+
+
 ## 2026-12-19 — [Hambone] Save Selected & Delete Selected
 
 ### Changed
