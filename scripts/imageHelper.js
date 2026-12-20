@@ -20,6 +20,26 @@ var ImageHelper = {
         }
     },
 
+    // Shared conversion used by Image -> PDF and by dropped/pasted image files.
+    ConvertFileToPdf: async (file) => {
+        const pdfHelper = new PdfLibHelper();
+        const pdf = await pdfHelper.ImageToPdf(file);
+        if (!pdf) return null;
+        const name = file.name || "";
+        const dotIdx = name.lastIndexOf(".");
+        const base = dotIdx > 0 ? name.substring(0, dotIdx) : name;
+        pdf.Name = PdfName.WithExtension(base, "Image_Document");
+        pdf.SessionId = PageUI.SessionId;
+        return pdf;
+    },
+
+    IsImageFile: (file) => {
+        if (!file) return false;
+        if (/^image\//i.test(file.type || "")) return true;
+        // file.type can be empty for some sources; fall back to the extension.
+        return !file.type && /\.(jpe?g|jfif|png|webp|gif|bmp|avif|svg|ico|heic|heif)$/i.test(file.name || "");
+    },
+
     ConvertToPdf: async (e) => {
         try {
             const file = e.target.files && e.target.files[0];
@@ -29,15 +49,9 @@ var ImageHelper = {
             }
 
             PageUI.ShowLoadingPanel("Converting image to PDF…");
-            const pdfHelper = new PdfLibHelper();
-            const pdf = await pdfHelper.ImageToPdf(file);
+            const pdf = await ImageHelper.ConvertFileToPdf(file);
 
             if (!pdf) throw new Error("PDF not created from image.");
-
-            const dotIdx = file.name.lastIndexOf(".");
-            const base = dotIdx > 0 ? file.name.substring(0, dotIdx) : file.name;
-            pdf.Name = PdfName.WithExtension(base, "Image_Document");
-            pdf.SessionId = PageUI.SessionId;
 
             const carrier = new PdfCarrier();
             carrier.HasError = false;
@@ -53,7 +67,7 @@ var ImageHelper = {
         catch (error) {
             PageUI.HideLoadingPanel();
             PDFMaster.LogError(error);
-            NotifyToast("error", "Image conversion failed", "Could not convert this image to PDF. Try a JPG or PNG file.");
+            NotifyToast("error", "Image conversion failed", "Could not convert this image to PDF. The file may be damaged or in a format this browser cannot open.");
         }
     }
 };

@@ -123,7 +123,7 @@ body.is-standalone .install-trigger { display: none !important; }
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
   position: relative;
-  z-index: 30;
+  z-index: 50; /* above #iframeWrap (35) so the dropdown menu stays visible over content pages */
   min-width: 0;
 }
 .brand {
@@ -804,7 +804,7 @@ kbd {
   border-bottom: 1px solid var(--border-subtle);
 }
 .iframe-bar strong { font-size: 14px; }
-#iframe_main { flex: 1; width: 100%; border: 0; background: #FFFFFF; }
+#iframe_main { flex: 1; width: 100%; border: 0; background: var(--bg-app); }
 
 /* ============ LOADING OVERLAY ============ */
 #loading {
@@ -1202,4 +1202,25 @@ fieldset.perms legend {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ============ DELETE ALL ============ */
+.sb-head { gap: 6px; }
+.sb-delete-all svg.i { color: var(--text-secondary); }
+.sb-delete-all:hover:not([aria-disabled="true"]) {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  background: var(--danger-soft);
+}
+.sb-delete-all:hover:not([aria-disabled="true"]) svg.i { color: var(--danger); }
+.m-badge-danger { background: var(--danger-soft); color: var(--danger); }
+.btn-cta.danger { background: #E11D48; color: #FFFFFF; border-color: transparent; }
+.btn-cta.danger:hover { background: #BE123C; }
+[data-theme="light"] .btn-cta.danger { background: #BE123C; }
+[data-theme="light"] .btn-cta.danger:hover { background: #9F1239; }
+#btnFitWidth[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-soft); }
+/* 280px desktop sidebar: Delete All becomes a compact icon button so the header never overlaps */
+@media (min-width: 900px) {
+  .sb-delete-all { width: 30px; padding: 0; justify-content: center; }
+  .sb-delete-all .sb-delete-all-label { display: none; }
 }

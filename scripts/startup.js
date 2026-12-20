@@ -68,13 +68,18 @@
     $("btnShowProtect").addEventListener("click", () => PageUI.ShowProtectorForm());
     $("btnSave").addEventListener("click", () => PageUI.BtnSave_Click());
     $("btnSaveAll").addEventListener("click", () => PageUI.BtnSaveAll_Click());
+    $("btnDeleteAll").addEventListener("click", () => PageUI.BtnDeleteAll_Click());
+    $("btnConfirmDeleteAll").addEventListener("click", () => PageUI.ConfirmDeleteAll());
+    $("btnCancelDeleteAll").addEventListener("click", () => PageUI.CloseModal("modalDeleteAll"));
+    $("btnCancelDeleteAllX").addEventListener("click", () => PageUI.CloseModal("modalDeleteAll"));
+    $("modalDeleteAll").addEventListener("click", (e) => { if (e.target.id === "modalDeleteAll") PageUI.CloseModal("modalDeleteAll"); });
     $("btnPrint").addEventListener("click", () => PageUI.BtnPrint_Click());
     $("chkSelectAll").addEventListener("change", () => PageUI.ToggleSelectAll());
 
     // Zoom controls
     $("btnZoomOut").addEventListener("click", () => PageUI.SetZoom(PageUI._zoomPct - 10));
     $("btnZoomIn").addEventListener("click", () => PageUI.SetZoom(PageUI._zoomPct + 10));
-    $("btnFitWidth").addEventListener("click", () => PageUI.SetZoom(100));
+    $("btnFitWidth").addEventListener("click", () => PageUI.FitWidth());
 
     // Menu actions
     document.querySelectorAll(".resource-link").forEach((link) => {
@@ -83,6 +88,7 @@
     $("btnCloseIframe").addEventListener("click", () => PageUI.CloseResourceIframe());
     $("btnShare").addEventListener("click", () => PageUI.Share_Document());
     $("btnViewErrors").addEventListener("click", () => PageUI.BtnViewErrors_Click());
+    $("btnDownloadErrorLogMenu").addEventListener("click", () => PageUI.DownloadErrorLog_Click());
     $("btnMenuRefresh").addEventListener("click", () => PageUI.RefreshPage());
     $("btnMenuClearCache").addEventListener("click", () => PageUI.ClearCache());
     $("btnMenuClearData").addEventListener("click", () => PageUI.ClearData());

@@ -201,6 +201,10 @@ const PageUI = {
         if (persist) {
             try { localStorage.setItem("pdfmaster_theme", t); } catch (e) {}
         }
+        const frame = PageUI.IframeMain;
+        if (frame && frame.contentWindow) {
+            try { frame.contentWindow.postMessage({ type: "pdfmaster-theme", theme: t }, location.origin); } catch (e) {}
+        }
     },
 
     ToggleTheme() {
@@ -304,6 +308,10 @@ const PageUI = {
         if (PageUI.BtnSaveAll) {
             PageUI.BtnSaveAll.setAttribute("aria-disabled", count > 0 ? "false" : "true");
         }
+        const btnDeleteAll = document.getElementById("btnDeleteAll");
+        if (btnDeleteAll) {
+            btnDeleteAll.setAttribute("aria-disabled", count > 0 ? "false" : "true");
+        }
 
         document.querySelectorAll(".doc-action").forEach((btn) => {
             btn.setAttribute("aria-disabled", hasActive ? "false" : "true");
@@ -334,13 +342,65 @@ const PageUI = {
     },
 
     /* ============ ZOOM ============ */
-    SetZoom(pct) {
-        PageUI._zoomPct = Math.max(50, Math.min(150, pct));
-        const lbl = document.getElementById("lblZoom");
-        if (lbl) lbl.textContent = PageUI._zoomPct + "%";
-        if (PageUI.PdfViewer) {
-            PageUI.PdfViewer.style.width = PageUI._zoomPct === 100 ? "100%" : PageUI._zoomPct + "%";
+    _zoomMode: "percent", // "percent" | "fit-width"
+
+    ViewerHash() {
+        if (PageUI._zoomMode === "fit-width") return "#toolbar=0&view=FitH";
+        return "#toolbar=0&zoom=" + PageUI._zoomPct;
+    },
+
+    /*
+     * Chrome's built-in PDF viewer ignores CSS sizing of its <object>/<iframe> (changing the
+     * frame width only changed the scrollbars) and ignores hash-only changes on the same
+     * element. The reliable way to apply #zoom=NN / #view=FitH is to recreate the element
+     * with the new fragment.
+     */
+    ApplyViewerZoom() {
+        const container = PageUI.PdfViewer;
+        if (!container) return;
+        container.style.width = "100%";
+        container.style.transform = "";
+        const current = container.querySelector("object, iframe");
+        if (!current || !PageUI.FileUrl) return;
+        const url = PageUI.FileUrl + PageUI.ViewerHash();
+        let next;
+        if (current.tagName === "OBJECT") {
+            next = document.createElement("object");
+            next.setAttribute("type", "application/pdf");
+            next.setAttribute("data", url);
+            next.setAttribute("aria-label", current.getAttribute("aria-label") || "PDF");
+        } else {
+            next = document.createElement("iframe");
+            next.id = "pdfVieweriFrame";
+            next.src = url;
+            next.title = current.title || "PDF";
         }
+        current.replaceWith(next);
+    },
+
+    UpdateZoomLabel() {
+        const lbl = document.getElementById("lblZoom");
+        if (lbl) lbl.textContent = PageUI._zoomMode === "fit-width" ? "Fit" : PageUI._zoomPct + "%";
+        const fit = document.getElementById("btnFitWidth");
+        if (fit) fit.setAttribute("aria-pressed", PageUI._zoomMode === "fit-width" ? "true" : "false");
+    },
+
+    SetZoom(pct) {
+        if (!PageUI.PdfViewerSource) return;
+        // Zooming from Fit Width starts from 100%.
+        if (PageUI._zoomMode === "fit-width") PageUI._zoomPct = 100;
+        PageUI._zoomMode = "percent";
+        PageUI._zoomPct = Math.max(25, Math.min(400, Math.round(pct)));
+        PageUI.UpdateZoomLabel();
+        PageUI.ApplyViewerZoom();
+    },
+
+    FitWidth() {
+        if (!PageUI.PdfViewerSource) return;
+        PageUI._zoomMode = "fit-width";
+        PageUI._zoomPct = 100;
+        PageUI.UpdateZoomLabel();
+        PageUI.ApplyViewerZoom();
     },
 
     /* ============ VIEWER ============ */
@@ -409,13 +469,13 @@ const PageUI = {
             if (navigator.pdfViewerEnabled) {
                 const viewer = document.createElement("object");
                 viewer.setAttribute("type", "application/pdf");
-                viewer.setAttribute("data", pdf.BlobUrl + "#toolbar=0");
+                viewer.setAttribute("data", pdf.BlobUrl + PageUI.ViewerHash());
                 viewer.setAttribute("aria-label", displayName);
                 PageUI.PdfViewer.appendChild(viewer);
             } else {
                 const iframe = document.createElement("iframe");
                 iframe.id = "pdfVieweriFrame";
-                iframe.src = pdf.BlobUrl + "#toolbar=0";
+                iframe.src = pdf.BlobUrl + PageUI.ViewerHash();
                 iframe.title = displayName;
                 PageUI.PdfViewer.appendChild(iframe);
             }
@@ -543,7 +603,9 @@ const PageUI = {
             if (!files || files.length === 0) return;
 
             const pdfFiles = [...files].filter((f) => f.type === "application/pdf" || /.pdf$/i.test(f.name));
-            if (pdfFiles.length === 0) {
+            // Dropped/pasted pictures are converted to PDF locally (same as Image -> PDF).
+            const imageFiles = [...files].filter((f) => !pdfFiles.includes(f) && ImageHelper.IsImageFile(f));
+            if (pdfFiles.length === 0 && imageFiles.length === 0) {
                 NotifyToast("warning", "Unsupported file", "Please select PDF files (.pdf).");
                 return;
             }
@@ -557,6 +619,16 @@ const PageUI = {
             for (const file of pdfFiles) {
                 const pdf = await PageUI.SaveLocal(file);
                 if (pdf) carrier.PdfList.push(pdf);
+            }
+
+            const failedImages = [];
+            for (const file of imageFiles) {
+                const pdf = await ImageHelper.ConvertFileToPdf(file);
+                if (pdf) carrier.PdfList.push(pdf);
+                else failedImages.push(file.name);
+            }
+            if (failedImages.length > 0) {
+                NotifyToast("error", "Image conversion failed", "Could not convert: " + failedImages.join(", "));
             }
 
             if (carrier.PdfList.length > 0) {
@@ -903,6 +975,7 @@ const PageUI = {
 
             await PDFMaster.DeletePdfFromDB(uuid);
             const wasActive = uuid === PageUI.ActiveUUID;
+            const deletedIndex = PageUI.GetTiles().indexOf(row);
             if (row.parentNode) row.parentNode.removeChild(row);
             await PageUI.SaveDocumentOrder();
 
@@ -910,8 +983,10 @@ const PageUI = {
             if (remaining.length === 0) {
                 PageUI.RemovePdfViewerSource();
             } else if (wasActive) {
-                const nextPdf = await PDFMaster.GetPdfFromUUID(remaining[0].dataset.uuid);
-                if (nextPdf) await PageUI.ActivateRow(remaining[0], nextPdf);
+                // Select the nearest remaining document (the next one, or the previous if it was last).
+                const neighbor = remaining[Math.min(Math.max(deletedIndex, 0), remaining.length - 1)];
+                const nextPdf = await PDFMaster.GetPdfFromUUID(neighbor.dataset.uuid);
+                if (nextPdf) await PageUI.ActivateRow(neighbor, nextPdf);
             }
             PageUI.SyncWorkspaceState();
 
@@ -934,6 +1009,39 @@ const PageUI = {
         } catch (error) {
             PDFMaster.LogError(error);
             NotifyToast("error", "Delete failed", String(error));
+        }
+    },
+
+    /* ============ DELETE ALL (WITH CONFIRMATION) ============ */
+    BtnDeleteAll_Click() {
+        const count = PageUI.GetTiles().length;
+        if (count === 0) return;
+        const msg = document.getElementById("deleteAllMessage");
+        if (msg) {
+            msg.textContent = "Are you sure you want to delete all? " +
+                (count === 1 ? "The 1 open document" : "All " + count + " open documents") +
+                " will be removed from this browser.";
+        }
+        PageUI.OpenModal("modalDeleteAll", "#btnCancelDeleteAll");
+    },
+
+    async ConfirmDeleteAll() {
+        PageUI.CloseModal("modalDeleteAll");
+        const count = PageUI.GetTiles().length;
+        if (count === 0) return;
+        try {
+            await PDFMaster.ClearAllPdfsFromDB();
+            PageUI.MyFilesContainer.innerHTML = "";
+            PageUI.CloseResourceIframe();
+            PageUI.RemovePdfViewerSource();
+            PageUI._zoomMode = "percent";
+            PageUI._zoomPct = 100;
+            PageUI.UpdateZoomLabel();
+            PageUI.SyncWorkspaceState();
+            NotifyToast("success", "Deleted all documents", count === 1 ? "1 document removed." : count + " documents removed.");
+        } catch (error) {
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Delete all failed", String(error));
         }
     },
 
@@ -1325,8 +1433,21 @@ const PageUI = {
         e.preventDefault();
         PageUI.CloseMenu();
         const link = e.currentTarget;
+        const frame = PageUI.IframeMain;
+        if (frame && !frame.dataset.titleSyncBound) {
+            frame.dataset.titleSyncBound = "1";
+            frame.addEventListener("load", () => {
+                try {
+                    const docTitle = frame.contentDocument && frame.contentDocument.title;
+                    if (docTitle) {
+                        const clean = docTitle.replace(/\s*·\s*PDF Master$/, "").trim();
+                        if (clean) document.getElementById("iframeTitle").textContent = clean;
+                    }
+                } catch (err) {}
+            });
+        }
         document.getElementById("iframeTitle").textContent = link.textContent.trim();
-        PageUI.IframeMain.src = link.getAttribute("href");
+        frame.src = link.getAttribute("href");
         PageUI.IframeWrap.hidden = false;
     },
 
@@ -1361,6 +1482,21 @@ const PageUI = {
             });
         } catch (err) {
             container.textContent = "Could not load error log.";
+        }
+    },
+
+    // One-click download of the local error log (IndexedDB "ErrorLog") as PDF-Master-Error-Log.txt.
+    async DownloadErrorLog_Click() {
+        PageUI.CloseMenu();
+        try {
+            const errors = await PDFMaster.GetErrors();
+            const carrier = new ErrorCarrier();
+            carrier.ErrorList = errors || [];
+            PageUI._lastErrorLogJson = JSON.stringify(carrier);
+            await SendErrorLog(PageUI._lastErrorLogJson);
+        } catch (err) {
+            PDFMaster.LogError(err);
+            NotifyToast("error", "Download failed", "Could not read the local error log.");
         }
     },
 

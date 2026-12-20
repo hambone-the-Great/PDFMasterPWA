@@ -1,5 +1,53 @@
 # Changelog
 
+## 2026-12-19 — [Harold] 2026 Content Pages Redesign & Audit Catches
+
+### Added
+- Replaced `styles/content.css` with the 2026 Dark/Light design system stylesheet (matching the Obsidian + PDF Crimson + Emerald trust tokens, WCAG AA contrast, responsive grids, sticky standalone nav, embedded `.doc-tabs` switcher, and print styles).
+- Added zero-flash live theme synchronization (`data-theme` via `MutationObserver`, `localStorage`, and `postMessage` from `PageUI.ApplyTheme`) and `<meta name="viewport">` across all 7 content pages (`about.htm`, `dependencies.htm`, `privacy.htm`, `terms.htm`, `license.htm`, `contact.htm`, `user-instructions.htm`).
+- Redesigned `user-instructions.htm` with 6 step-by-step workflow cards, keyboard hints, and a click-to-play YouTube facade (`youtube-nocookie.com`) so zero third-party Google/YouTube network requests fire on page load.
+
+### Changed
+- Updated `#iframe_main` background in `styles/main.css` from `#FFFFFF` to `var(--bg-app)` to eliminate white flashes when opening content pages in Dark mode.
+- Updated `privacy.htm` with clean zero-trackers copy (removed legacy Google Analytics references).
+- Fixed typos in `terms.htm` (`"commerical"` → `"commercial"`, `"owership"` → `"ownership"`) and structured it with numbered legal sections.
+- Updated `contact.htm` to default `Include Error Log` to unchecked while preserving `mailto:marcus@schuff.software` and adding a live local IndexedDB error-log preview when ticked.
+- Styled `license.htm` with `.license-doc`, jump-link TOC pills, and `.license-box` while preserving the verbatim GNU GPL v3 text and all anchor IDs.
+- Bumped service worker cache in `sw.js` to `pdf-master-cache-v8`.
+
+### Removed
+- Retired unused debug page `orientation.htm` and removed it from the `sw.js` precache list.
+
+## 2026-12-19 — Delete, Delete All, Zoom/Fit, and menu fixes
+
+### Fixed
+- **Deleting a PDF failed with "TypeError: PDFMaster.DeletePdfFromDB is not a function":** the document-list Delete button called `PDFMaster.DeletePdfFromDB`, but `scripts/PdfMaster.js` only defined `DeleteFromDB`. Added `DeletePdfFromDB(uuid)` (delegates to `DeleteFromDB`). Deleting a PDF now removes it from IndexedDB and the sidebar; if it was the active PDF, the nearest remaining document (the next one, or the previous one if it was last) is shown, and the empty state appears when none remain. The Undo toast still works.
+- **Zoom (−, +, Fit) did not change the PDF:** the buttons only changed the CSS width of the viewer container, which moved the scrollbars but left Chrome's built-in PDF viewer rendering the page at the same size. Zoom now reloads the viewer with the PDF open parameters `#zoom=NN` (25%–400%, 10% steps), and **Fit** uses `#view=FitH` (fit width) and shows "Fit" in the zoom label. The viewer element is recreated because Chrome ignores a hash-only change on the same element.
+- **Top-right menu was hidden behind content pages:** the About/Privacy/Terms/etc. viewer (`#iframeWrap`, z-index 35) sat above the top bar (z-index 30), so only the part of the dropdown overlapping the toolbar was visible. The top bar is now z-index 50, so every menu item is visible and clickable while a content page is open, and you can jump straight from one content page to another.
+
+### Added
+- **Delete All** button next to **Save All** in the Documents sidebar header (and in the mobile Files drawer header). It is disabled when no documents are open. On the 280px desktop sidebar it is a compact trash-icon button with a "Delete all documents" tooltip; the mobile drawer shows the full "Delete All" label.
+- Confirmation dialog "Are you sure you want to delete all?" (styled like the other 2026 modals, not `window.confirm()`). **Cancel**, the X, Escape, or clicking the backdrop keeps every document; **Delete All** clears all documents from IndexedDB and the sidebar, returns to the empty state, resets the counts, and shows a toast.
+
+### Changed
+- Service worker cache bumped to `pdf-master-cache-v7`.
+
+## 2026-12-19 — Picture → PDF fixes and Error Log access
+
+### Fixed
+- **Image → PDF only worked for JPEG files:** `PdfLibHelper.ImageToPdf` always called `pdfDoc.embedJpg`, so PNG, WebP, GIF, BMP, and files whose contents did not match their extension failed with `SOI not found in JPEG` ("Image conversion failed… Try a JPG or PNG file."). The real image type is now detected from the file's magic bytes (not the extension or `file.type`). JPEG and PNG are embedded directly; any other image the browser can decode (WebP, GIF, BMP, AVIF, …), and unusual JPEG/PNG variants that pdf-lib rejects, go through a browser-native `<canvas>` fallback (`createImageBitmap` / `Image.decode` → PNG) and are embedded with `embedPng`. Everything stays 100% local.
+- **Camera Scan → Save as PDF always failed:** captured photos are PNG data URLs (`Scanned_Document.png`), which hit the same `embedJpg` bug. They now convert correctly.
+- **Image placement:** `imgHeight` was initialized from `naturalWidth`, so portrait/tall images were not scaled to fit the page height and were distorted. Images are now scaled proportionally to fit a Letter page (with a small margin) and centered; the canvas fallback also honors EXIF orientation.
+- **Error Log viewer always said "No errors recorded":** `PdfMaster.GetErrors()` used `new Promise(resolve, reject => { … })`, so the executor's parameter was named `reject` and `resolve(errors)` threw `ReferenceError: resolve is not defined`. The promise is now `new Promise((resolve, reject) => …)` and resolves with the stored errors.
+- Dropping or pasting image files onto the app now converts them to PDF locally instead of showing "Please select PDF files".
+
+### Added
+- **Download Error Log** menu item in the top-right menu (desktop and mobile) that downloads `PDF-Master-Error-Log.txt` in one click. **View Error Log** → **Download Log (.txt)** still works and now lists the recorded errors.
+
+### Changed
+- Service worker cache bumped to `pdf-master-cache-v6`.
+- Image conversion failure message no longer tells users to "Try a JPG or PNG file".
+
 ## 2026-12-19 — [Harold] 2026 PDF Master PWA UI/UX Redesign
 
 ### Added

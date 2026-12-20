@@ -257,19 +257,13 @@ class PdfMaster {
             //Get all the errors and stuff I mean....
             let req = this.ErrorTable.getAll();
 
-            return new Promise(resolve, reject => {
+            return new Promise((resolve, reject) => {
 
                 req.onsuccess = e => {
 
                     let errors = e.target.result;
 
-                    if (!errors) {
-                        return;
-                    }
-
-                    if (errors.length > 0) {
-                        resolve(errors);
-                    }
+                    resolve(errors || []);
                 };
 
                 req.onerror = e => { reject(e); };
@@ -309,6 +303,15 @@ class PdfMaster {
             this.LogError(error);
             console.log(error); 
         }
+    }
+
+    // Alias used by the document-list Delete button (scripts/main.js DeleteSingleRow).
+    async DeletePdfFromDB(uuid) {
+        return this.DeleteFromDB(uuid);
+    }
+
+    async ClearAllPdfsFromDB() {
+        await this.PdfTable.clear();
     }
 
     async DeleteFromDB(uuid) {

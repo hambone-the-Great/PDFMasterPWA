@@ -1,168 +1,276 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="utf-8" />
-    <title></title>
-
-    <link href="/styles/content.css" rel="stylesheet" />
-
-    <script src="/scripts/PdfCommon.js"></script>
-    <script src="/scripts/PdfMaster.js"></script>
-
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Contact · PDF Master</title>
+  <meta name="theme-color" content="#121620" />
+  <script>
+(function () {
+  var KEY = "pdfmaster_theme";            // same key index.htm uses
+  var root = document.documentElement;
+  var norm = function (t) { return t === "light" ? "light" : "dark"; };
+  function apply(t) {
+    t = norm(t);
+    root.setAttribute("data-theme", t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t === "light" ? "#FFFFFF" : "#121620");
+    var btn = document.getElementById("btnContentTheme");
+    if (btn) btn.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
+  }
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  if (embedded) root.classList.add("in-iframe");
+  // 1) Before first paint: prefer the parent's live theme when embedded, else storage. Default dark.
+  var initial = stored();
+  if (embedded) {
+    try { initial = window.parent.document.documentElement.getAttribute("data-theme") || initial; } catch (e) {}
+  }
+  apply(initial);
+  // 2) Follow the parent's data-theme live (same origin) — instant, no app changes required.
+  if (embedded) {
+    try {
+      new MutationObserver(function () {
+        apply(window.parent.document.documentElement.getAttribute("data-theme"));
+      }).observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    } catch (e) {}
+  }
+  // 3) Other tabs / windows changing the stored theme.
+  window.addEventListener("storage", function (e) { if (e.key === KEY || e.key === null) apply(e.newValue); });
+  // 4) Optional explicit postMessage from the app: { type: "pdfmaster-theme", theme: "light" | "dark" }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin) return;
+    var d = e.data;
+    if (d && d.type === "pdfmaster-theme") apply(d.theme);
+  });
+  // 5) Standalone toggle (hidden when embedded): persists + notifies the parent.
+  document.addEventListener("DOMContentLoaded", function () {
+    apply(root.getAttribute("data-theme"));
+    var btn = document.getElementById("btnContentTheme");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      if (embedded) { try { window.parent.postMessage({ type: "pdfmaster-theme", theme: next }, location.origin); } catch (e) {} }
+    });
+  });
+})();
+</script>
+  <link rel="stylesheet" href="/styles/content.css" />
+  <script src="/scripts/PdfCommon.js"></script>
+  <script src="/scripts/PdfMaster.js"></script>
 </head>
 <body>
-    <header>
-        <a href="https://schuff.software" target="_blank"><img src="/images/ssc.svg" alt="Schuff Software Company" style="width:50vw;" /></a>
-    </header>
-    <div id="container">
-        <h1>Contact Us</h1>
-
-        <h3>
-            <a href="tel:+19513950832">(951) 395-0832</a>
-        </h3>
-
-        <h3>
-            <a href="https://schuff.software" target="_blank">Schuff.Software</a>
-        </h3>
-
-
-        <form>
-
-            <input id="txtName" name="txtName" type="text" placeholder="Name" />
-            <br />
-            <input id="txtPhone" name="txtPhone" type="tel" placeholder="Phone" />
-            <br />
-            <input id="txtEmail" name="txtEmail" type="email" placeholder="email@address.com" />
-            <br />            
-            <input id="ckbxIncludeErrors" name="ckbxIncludeErrors" type="checkbox" />
-            <label for="ckbxIncludeErrors">Include Error Log</label>
-            <br />
-            <div class="textWrap">
-                <textarea id="txtMsg" name="txtMsg" onfocus="highLightParent(this)" onblur="removeHightedParent(this)"  onresize="console.log(e);">Include your questions or comments here.</textarea>
-            </div>
-            <br />
-            <input id="btnSend" type="button" value="Send" onclick="submitForm()" />
-
-        </form>
-
-
+  <header class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="/" aria-label="PDF Master home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="pm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B2130"/><stop offset="1" stop-color="#0B0E14"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="url(#pm-bg)" stroke="rgba(255,255,255,.10)"/><path d="M19 11h19l11 11v29a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" fill="#F1F3F7"/><path d="M38 11l11 11H41a3 3 0 0 1-3-3z" fill="#E11D48"/><rect x="22" y="29" width="18" height="2.6" rx="1.3" fill="#CBD5E1"/><rect x="22" y="35" width="13" height="2.6" rx="1.3" fill="#CBD5E1"/><path d="M46 37l7 3v5.5c0 4.3-3 7.8-7 9-4-1.2-7-4.7-7-9V40l7-3z" fill="#10B981" stroke="#0B0E14" stroke-width="2.2" stroke-linejoin="round"/><path d="M43.2 45.8l2 2 3.8-4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PDF Master</span></a>
+      <nav class="nav-links" aria-label="Information pages">
+        <a href="/about.htm">About</a>
+        <a href="/dependencies.htm">Dependencies</a>
+        <a href="/privacy.htm">Privacy</a>
+        <a href="/terms.htm">Terms</a>
+        <a href="/license.htm">License</a>
+        <a href="/user-instructions.htm">User Guide</a>
+        <a href="/contact.htm" aria-current="page">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn" href="/"><span aria-hidden="true">←</span><span class="back-label-long">Back to PDF Master</span><span class="back-label-short">Back</span></a>
+        <button type="button" class="btn btn-icon theme-toggle" id="btnContentTheme" aria-label="Switch to light theme" title="Toggle Dark / Light theme"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      </div>
     </div>
+  </header>
+  <main class="doc doc-contact">
+    <nav class="doc-tabs" aria-label="Information pages">
+      <a href="/about.htm">About</a>
+        <a href="/dependencies.htm">Dependencies</a>
+        <a href="/privacy.htm">Privacy</a>
+        <a href="/terms.htm">Terms</a>
+        <a href="/license.htm">License</a>
+        <a href="/user-instructions.htm">User Guide</a>
+        <a href="/contact.htm" aria-current="page">Contact</a>
+    </nav>
+    <header class="page-hero">
+      <span class="eyebrow">Contact</span>
+      <h1>Contact Us</h1>
+      <p class="lead">Questions, feedback, or a bug to report? Send a note directly from your own email app. Nothing is sent through a server.</p>
+    </header>
 
-    <p id="contactStatus" role="status" aria-live="polite"></p>
+    <div class="contact-layout">
+      <div class="side">
+      <div class="contact-card">
+        <div class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+        <div>
+          <h2>Email us directly</h2>
+          <a class="cc-mail" href="mailto:marcus@schuff.software">marcus@schuff.software</a>
+          <p>Schuff Software Company</p>
+        </div>
+        <div class="cc-action"><a class="btn" href="mailto:marcus@schuff.software?subject=PDF%20Master%20Support">Email Support</a></div>
+      </div>
+      <div class="contact-meta">
+        <a href="tel:+19513950832"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>(951) 395-0832</a>
+        <a href="https://schuff.software" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Schuff.Software <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
 
-    <script>
+      <aside class="privacy-callout" aria-label="Privacy note">
+      <div class="pc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div>
+        <h2>Nothing is uploaded</h2>
+        <p>The error log is read from this device's local storage only when you tick the box, and is added to your email draft. You can review or remove it before sending.</p>
+      </div>
+    </aside>
+      </div>
+      <form class="form-card" onsubmit="return false" novalidate>
+        <h2>Send feedback</h2>
+        <p class="form-sub">Opens your email app with the details below pre-filled, so you can review everything before sending.</p>
+        <div class="form-grid">
+          <div class="field"><label for="txtName">Name <span class="hint">(optional)</span></label><input id="txtName" name="txtName" type="text" autocomplete="name" placeholder="Your name" /></div>
+          <div class="field"><label for="txtEmail">Email <span class="hint">(optional)</span></label><input id="txtEmail" name="txtEmail" type="email" autocomplete="email" placeholder="email@address.com" /></div>
+          <div class="field"><label for="txtPhone">Phone <span class="hint">(optional)</span></label><input id="txtPhone" name="txtPhone" type="tel" autocomplete="tel" placeholder="(555) 555-5555" /></div>
+          <div class="field full"><label for="txtMsg">Message</label><textarea id="txtMsg" name="txtMsg" placeholder="Include your questions or comments here."></textarea></div>
+        </div>
 
-        const CONTACT_EMAIL = "marcus@schuff.software";
+        <label class="check" for="ckbxIncludeErrors">
+          <input id="ckbxIncludeErrors" name="ckbxIncludeErrors" type="checkbox" />
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+          <span><span class="ck-title">Include Error Log <span style="font-weight:400;color:var(--text-muted)">(optional)</span></span>
+          <span class="ck-sub">Adds up to 20 recent entries from the error log stored on this device. Helpful when reporting a bug.</span></span>
+        </label>
+        <div class="log-preview" id="logPreview" aria-label="Error log preview" hidden>Loading local error log…</div>
 
-        function clearContent(ctrl) {
+        <div class="form-actions">
+          <p class="form-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>Stays on your device until you press Send in your email app.</p>
+          <button type="button" class="btn btn-primary btn-lg" id="btnSend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Open Email App</button>
+        </div>
+        <p id="contactStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+  <script>
+    const CONTACT_EMAIL = "marcus@schuff.software";
 
-            if (ctrl.value === "Include your questions or comments here.") {
-                ctrl.value = "";
-                ctrl.style.color = "#000";
-            }
-        }        
-
-        function highLightParent(ctrl) {
-            clearContent(ctrl);
-            ctrl.parentNode.classList.add("focus"); 
+    // Reads the local error log straight from IndexedDB (nothing is uploaded).
+    function getLocalErrorLog() {
+      return new Promise((resolve) => {
+        let req;
+        try {
+          req = indexedDB.open(PdfMaster.DB_NAME, PdfMaster.DB_VERSION);
+        } catch (e) {
+          resolve([]);
+          return;
         }
+        req.onerror = () => resolve([]);
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(PdfMaster.ERROR_TABLE_NAME)) {
+            db.close();
+            resolve([]);
+            return;
+          }
+          const all = db.transaction([PdfMaster.ERROR_TABLE_NAME], "readonly")
+            .objectStore(PdfMaster.ERROR_TABLE_NAME).getAll();
+          all.onsuccess = () => { db.close(); resolve(all.result || []); };
+          all.onerror = () => { db.close(); resolve([]); };
+        };
+      });
+    }
 
-        function removeHightedParent(ctrl) {
-            ctrl.parentNode.classList.remove("focus"); 
-            if (ctrl.value === "") {
-                ctrl.value = "Include your questions or comments here."; 
-                ctrl.style.color = "#999";
-            }
+    function formatErrorLines(errors) {
+      return errors.slice(-20).map((err) => {
+        const ts = err.date ? new Date(err.date).toLocaleString() : "";
+        return ts + "  " + String(err.error || "").slice(0, 300);
+      });
+    }
+
+    async function refreshLogPreview() {
+      const cb = document.getElementById("ckbxIncludeErrors");
+      const pv = document.getElementById("logPreview");
+      if (!cb || !pv) return;
+      if (!cb.checked) {
+        pv.hidden = true;
+        return;
+      }
+      pv.hidden = false;
+      pv.textContent = "Reading local error log…";
+      const errors = await getLocalErrorLog();
+      if (!cb.checked) { pv.hidden = true; return; }
+      if (errors.length === 0) {
+        pv.textContent = "No errors are currently recorded in this browser's local error log.";
+        return;
+      }
+      const recent = formatErrorLines(errors);
+      const count = recent.length;
+      pv.textContent = count + (count === 1 ? " entry" : " entries") + " will be added to the email:\n" + recent.join("\n");
+    }
+
+    // No server: open the user's email app with the message pre-filled.
+    async function submitForm() {
+      const name = document.querySelector("#txtName").value.trim();
+      const phone = document.querySelector("#txtPhone").value.trim();
+      const email = document.querySelector("#txtEmail").value.trim();
+      const msg = document.querySelector("#txtMsg").value.trim();
+
+      const lines = [];
+      if (msg) lines.push(msg, "");
+      lines.push("---");
+      if (name) lines.push("Name: " + name);
+      if (phone) lines.push("Phone: " + phone);
+      if (email) lines.push("Email: " + email);
+      lines.push("Browser: " + navigator.userAgent);
+
+      const includeErrorLog = document.querySelector("#ckbxIncludeErrors").checked;
+      let logNote = "";
+
+      if (includeErrorLog) {
+        const errors = await getLocalErrorLog();
+        if (errors.length > 0) {
+          lines.push("", "Error log:");
+          for (const line of formatErrorLines(errors)) {
+            lines.push(line);
+          }
+          logNote = " Your error log was added to the email.";
+        } else {
+          logNote = " No errors were found in the local error log.";
         }
+      }
 
-        // Reads the local error log straight from IndexedDB (nothing is uploaded).
-        function getLocalErrorLog() {
+      const subject = "PDF Master feedback" + (name ? " from " + name : "");
+      const href = "mailto:" + CONTACT_EMAIL
+        + "?subject=" + encodeURIComponent(subject)
+        + "&body=" + encodeURIComponent(lines.join("\r\n"));
 
-            return new Promise((resolve) => {
+      document.querySelector("#contactStatus").textContent =
+        "Opening your email app..." + logNote + " If nothing opens, email " + CONTACT_EMAIL + " directly.";
 
-                let req;
-                try {
-                    req = indexedDB.open(PdfMaster.DB_NAME, PdfMaster.DB_VERSION);
-                }
-                catch (e) {
-                    resolve([]);
-                    return;
-                }
+      const link = document.createElement("a");
+      link.href = href;
+      link.target = "_top";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
 
-                req.onerror = () => resolve([]);
-
-                req.onsuccess = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(PdfMaster.ERROR_TABLE_NAME)) {
-                        db.close();
-                        resolve([]);
-                        return;
-                    }
-                    const all = db.transaction([PdfMaster.ERROR_TABLE_NAME], "readonly")
-                        .objectStore(PdfMaster.ERROR_TABLE_NAME).getAll();
-                    all.onsuccess = () => { db.close(); resolve(all.result || []); };
-                    all.onerror = () => { db.close(); resolve([]); };
-                };
-            });
-        }
-
-        // No server any more: open the user's email app with the message pre-filled.
-        async function submitForm() {
-
-            const name = document.querySelector("#txtName").value.trim();
-            const phone = document.querySelector("#txtPhone").value.trim();
-            const email = document.querySelector("#txtEmail").value.trim();
-
-            let msg = document.querySelector("#txtMsg").value.trim();
-            if (msg === "Include your questions or comments here.") msg = "";
-
-            const lines = [];
-            if (msg) lines.push(msg, "");
-            lines.push("---");
-            if (name) lines.push("Name: " + name);
-            if (phone) lines.push("Phone: " + phone);
-            if (email) lines.push("Email: " + email);
-            lines.push("Browser: " + navigator.userAgent);
-
-            let includeErrorLog = document.querySelector("#ckbxIncludeErrors").checked;
-            let logNote = "";
-
-            if (includeErrorLog) {
-
-                const errors = await getLocalErrorLog();
-
-                if (errors.length > 0) {
-                    lines.push("", "Error log:");
-                    // Keep the mailto link within a safe length for email apps.
-                    const recent = errors.slice(-20);
-                    for (const err of recent) {
-                        lines.push((err.date ? new Date(err.date).toLocaleString() : "") + "  " + String(err.error || "").slice(0, 300));
-                    }
-                    logNote = " Your error log was added to the email.";
-                }
-                else {
-                    logNote = " No errors were found in the local error log.";
-                }
-            }
-
-            const subject = "PDF Master feedback" + (name ? " from " + name : "");
-            const href = "mailto:" + CONTACT_EMAIL
-                + "?subject=" + encodeURIComponent(subject)
-                + "&body=" + encodeURIComponent(lines.join("\r\n"));
-
-            document.querySelector("#contactStatus").textContent =
-                "Opening your email app..." + logNote + " If nothing opens, email " + CONTACT_EMAIL + " directly.";
-
-            // Works whether the contact page is opened directly or inside the app's iframe.
-            const link = document.createElement("a");
-            link.href = href;
-            link.target = "_top";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        }
-
-    </script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const cb = document.getElementById("ckbxIncludeErrors");
+      const btn = document.getElementById("btnSend");
+      if (cb) {
+        cb.addEventListener("change", refreshLogPreview);
+        refreshLogPreview();
+      }
+      if (btn) {
+        btn.addEventListener("click", submitForm);
+      }
+    });
+  </script>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span class="footer-trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>Your PDFs never leave your device</span>
+      <nav aria-label="Footer">
+        <a href="/about.htm">About</a><a href="/privacy.htm">Privacy</a><a href="/terms.htm">Terms</a><a href="/license.htm">License</a><a href="/dependencies.htm">Dependencies</a><a href="/user-instructions.htm">User Guide</a><a href="/contact.htm">Contact</a>
+      </nav>
+      <span>© Schuff Software Company</span>
+    </div>
+  </footer>
 </body>
 </html>
