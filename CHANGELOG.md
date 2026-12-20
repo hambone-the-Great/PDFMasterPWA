@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-19 — [Hambone] Save Selected & Delete Selected
+
+### Changed
+- `index.htm`: **Save All** is now **Save Selected** (`title="Save selected PDF(s)"`, `aria-label="Save Selected"`) and **Delete All** is now **Delete Selected** (`title="Delete selected PDFs"`, `aria-label="Delete Selected"`). Both buttons moved to their own row under the Documents title/count so the longer labels fit the 280px desktop sidebar and the mobile Files drawer (checked down to 340px) with no wrapping or overflow; the old desktop rule that turned Delete All into an icon-only button was removed, so the full "Delete Selected" label shows everywhere. The Delete confirmation dialog heading is now dynamic ("Delete 2 selected PDFs?" / "Delete 1 selected PDF?"), the body reads "Are you sure you want to delete the 2 selected PDFs? Unchecked documents are kept.", and the confirm button reads **Delete Selected**.
+- `scripts/main.js`: **Save Selected** and **Delete Selected** are disabled (native `disabled` plus `aria-disabled="true"`) whenever 0 documents are checked, and enable as soon as 1+ are checked (row checkboxes, Shift+click, or Select All). The tri-state Select All checkbox keeps syncing after deletes.
+- `scripts/main.js` **Save Selected**: saves only the checked documents. With exactly 1 checked, that PDF downloads directly as its own `.pdf` (live renamed name honored). With 2+ checked, the checked PDFs are bundled in sidebar order into `PDF-Master-Selected.zip` with the vendored `fflate` (lazy-loaded only then). With 0 checked it does nothing beyond a "Nothing selected" guard toast.
+- `scripts/main.js` **Delete Selected**: after confirmation, deletes only the checked PDFs from IndexedDB and the list. If the PDF open in the viewer was deleted, the first remaining document opens (or the empty dropzone shows if none remain); if it was not selected, it stays open. Updates the document count, resets Select All, saves the document order, and shows a toast ("Deleted 2 PDFs" / "Deleted 1 PDF"). **Cancel**, the X, Escape, or the backdrop keeps everything.
+- `scripts/PdfMaster.js`: comments updated (Save All -> Save Selected; ZIP name is passed in).
+- `user-instructions.htm`, `about.htm`, `dependencies.htm`: references to "Save All" updated to "Save Selected" (and `PDF-Master-Selected.zip`). The marketing `share/` pages were left unchanged.
+- `sw.js`: cache version bumped to `pdf-master-cache-v11`.
+
+
 ## 2026-12-19 — [Hambone] Unobtrusive Update Banner (BoozeTracker-style)
 
 ### Changed

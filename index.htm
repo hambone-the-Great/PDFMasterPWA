@@ -235,15 +235,17 @@
         <div class="sb-head">
           <input type="checkbox" class="check" id="chkSelectAll" aria-label="Select all documents" title="Select all" />
           <div class="sb-title">Documents <span class="count" id="docCount">0</span></div>
-          <button type="button" class="sb-zip" id="btnSaveAll" aria-disabled="true" title="Download all documents as ZIP">
-            <svg class="i"><use href="#i-zip"/></svg><span>Save All</span>
-          </button>
-          <button type="button" class="sb-zip sb-delete-all" id="btnDeleteAll" aria-disabled="true" title="Delete all documents" aria-label="Delete all documents">
-            <svg class="i"><use href="#i-trash"/></svg><span class="sb-delete-all-label">Delete All</span>
-          </button>
           <button type="button" class="drawer-close m-only" id="btnCloseDrawer" aria-label="Close documents drawer">
             <svg class="i"><use href="#i-x"/></svg>
           </button>
+          <div class="sb-bulk">
+            <button type="button" class="sb-zip" id="btnSaveAll" aria-disabled="true" disabled title="Save selected PDF(s)" aria-label="Save Selected">
+              <svg class="i"><use href="#i-zip"/></svg><span>Save Selected</span>
+            </button>
+            <button type="button" class="sb-zip sb-delete-all" id="btnDeleteAll" aria-disabled="true" disabled title="Delete selected PDFs" aria-label="Delete Selected">
+              <svg class="i"><use href="#i-trash"/></svg><span class="sb-delete-all-label">Delete Selected</span>
+            </button>
+          </div>
         </div>
 
         <div id="fileExplorer">
@@ -486,20 +488,20 @@
     </div>
   </div>
 
-  <!-- ===== DELETE ALL CONFIRMATION MODAL ===== -->
+  <!-- ===== DELETE SELECTED CONFIRMATION MODAL ===== -->
   <div class="backdrop" id="modalDeleteAll" role="alertdialog" aria-modal="true" aria-labelledby="deleteAllTitle" aria-describedby="deleteAllMessage">
     <div class="modal modal-sm">
       <div class="m-head">
         <div class="m-badge m-badge-danger"><svg class="i"><use href="#i-trash"/></svg></div>
         <div>
-          <h2 id="deleteAllTitle">Delete All Documents</h2>
-          <p id="deleteAllMessage">Are you sure you want to delete all?</p>
+          <h2 id="deleteAllTitle">Delete selected PDFs?</h2>
+          <p id="deleteAllMessage">Are you sure you want to delete the selected PDFs? Unchecked documents are kept.</p>
         </div>
         <button type="button" class="m-close" id="btnCancelDeleteAllX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
       </div>
       <div class="m-foot">
         <button type="button" class="btn-ghost" id="btnCancelDeleteAll">Cancel</button>
-        <button type="button" class="btn-cta danger" id="btnConfirmDeleteAll">Delete All</button>
+        <button type="button" class="btn-cta danger" id="btnConfirmDeleteAll">Delete Selected</button>
       </div>
     </div>
   </div>

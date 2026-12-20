@@ -419,7 +419,13 @@ body.is-standalone .install-trigger { display: none !important; }
   transition: background 0.15s, border-color 0.15s, opacity 0.15s;
 }
 .sb-zip:hover { background: var(--bg-hover); }
-.sb-zip[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+.sb-zip[aria-disabled="true"],
+.sb-zip:disabled { opacity: 0.45; pointer-events: none; cursor: default; }
+/* Save Selected + Delete Selected sit on their own row under the Documents title so the
+   longer labels fit the 280px desktop sidebar and the mobile Files drawer without wrapping. */
+.sb-head { flex-wrap: wrap; }
+.sb-bulk { display: flex; align-items: center; gap: 6px; flex: 1 0 100%; }
+.sb-bulk .sb-zip { flex: 1 1 0; justify-content: center; min-width: 0; }
 .sb-zip svg.i { width: 14px; height: 14px; color: var(--accent-text); }
 
 #fileExplorer {
@@ -1204,7 +1210,7 @@ fieldset.perms legend {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* ============ DELETE ALL ============ */
+/* ============ DELETE SELECTED ============ */
 .sb-head { gap: 6px; }
 .sb-delete-all svg.i { color: var(--text-secondary); }
 .sb-delete-all:hover:not([aria-disabled="true"]) {
@@ -1219,11 +1225,6 @@ fieldset.perms legend {
 [data-theme="light"] .btn-cta.danger { background: #BE123C; }
 [data-theme="light"] .btn-cta.danger:hover { background: #9F1239; }
 #btnFitWidth[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-soft); }
-/* 280px desktop sidebar: Delete All becomes a compact icon button so the header never overlaps */
-@media (min-width: 900px) {
-  .sb-delete-all { width: 30px; padding: 0; justify-content: center; }
-  .sb-delete-all .sb-delete-all-label { display: none; }
-}
 
 /* ============ SERVICE WORKER UPDATE BANNER ============
    Unobtrusive frosted-glass toast (same pattern as BoozeTracker). Created by scripts/sw-update.js and

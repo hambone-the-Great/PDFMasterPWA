@@ -412,7 +412,7 @@ class PdfMaster {
 
     static #zipLoader = null;
 
-    // Lazy-load the vendored zip library (fflate) the first time Save All is used.
+    // Lazy-load the vendored zip library (fflate) the first time Save Selected is used.
     static LoadZipLibrary() {
         if (window.fflate) return Promise.resolve(window.fflate);
         if (!PdfMaster.#zipLoader) {
@@ -525,7 +525,7 @@ class PdfMaster {
 
     /*
      * Zips every PDF in pdfCarrier in the browser (fflate) and downloads it as
-     * "PDF-Master-Files.zip". Nothing is uploaded.
+     * zipName ("PDF-Master-Selected.zip" for Save Selected). Nothing is uploaded.
      */
     async SaveAllLocal(pdfCarrier, zipName = "PDF-Master-Files.zip") {
         try {

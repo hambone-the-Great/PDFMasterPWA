@@ -305,13 +305,16 @@ const PageUI = {
         const emptyHint = document.getElementById("sbEmptyHint");
         if (emptyHint) emptyHint.hidden = count > 0;
 
-        if (PageUI.BtnSaveAll) {
-            PageUI.BtnSaveAll.setAttribute("aria-disabled", count > 0 ? "false" : "true");
-        }
-        const btnDeleteAll = document.getElementById("btnDeleteAll");
-        if (btnDeleteAll) {
-            btnDeleteAll.setAttribute("aria-disabled", count > 0 ? "false" : "true");
-        }
+        // Save Selected / Delete Selected are enabled only while 1+ documents are checked.
+        const selectedCount = tiles.filter((t) => {
+            const c = t.querySelector(".row-check");
+            return c && c.checked;
+        }).length;
+        [PageUI.BtnSaveAll, document.getElementById("btnDeleteAll")].forEach((btn) => {
+            if (!btn) return;
+            btn.setAttribute("aria-disabled", selectedCount > 0 ? "false" : "true");
+            btn.disabled = selectedCount === 0;
+        });
 
         document.querySelectorAll(".doc-action").forEach((btn) => {
             btn.setAttribute("aria-disabled", hasActive ? "false" : "true");
@@ -1012,36 +1015,67 @@ const PageUI = {
         }
     },
 
-    /* ============ DELETE ALL (WITH CONFIRMATION) ============ */
+    /* ============ DELETE SELECTED (WITH CONFIRMATION) ============ */
+    GetSelectedRows() {
+        return PageUI.GetTiles().filter((row) => {
+            const cb = row.querySelector(".row-check");
+            return cb && cb.checked;
+        });
+    },
+
     BtnDeleteAll_Click() {
-        const count = PageUI.GetTiles().length;
+        const count = PageUI.GetSelectedRows().length;
         if (count === 0) return;
+        const title = document.getElementById("deleteAllTitle");
+        if (title) title.textContent = count === 1 ? "Delete 1 selected PDF?" : "Delete " + count + " selected PDFs?";
         const msg = document.getElementById("deleteAllMessage");
         if (msg) {
-            msg.textContent = "Are you sure you want to delete all? " +
-                (count === 1 ? "The 1 open document" : "All " + count + " open documents") +
-                " will be removed from this browser.";
+            msg.textContent = (count === 1
+                ? "Are you sure you want to delete the selected PDF?"
+                : "Are you sure you want to delete the " + count + " selected PDFs?") +
+                " Unchecked documents are kept.";
         }
         PageUI.OpenModal("modalDeleteAll", "#btnCancelDeleteAll");
     },
 
     async ConfirmDeleteAll() {
         PageUI.CloseModal("modalDeleteAll");
-        const count = PageUI.GetTiles().length;
+        const rows = PageUI.GetSelectedRows();
+        const count = rows.length;
         if (count === 0) return;
         try {
-            await PDFMaster.ClearAllPdfsFromDB();
-            PageUI.MyFilesContainer.innerHTML = "";
-            PageUI.CloseResourceIframe();
-            PageUI.RemovePdfViewerSource();
-            PageUI._zoomMode = "percent";
-            PageUI._zoomPct = 100;
-            PageUI.UpdateZoomLabel();
+            let activeDeleted = false;
+            for (const row of rows) {
+                const uuid = row.dataset.uuid;
+                if (uuid === PageUI.ActiveUUID) activeDeleted = true;
+                await PDFMaster.DeletePdfFromDB(uuid);
+                if (row.parentNode) row.parentNode.removeChild(row);
+            }
+            await PageUI.SaveDocumentOrder();
+
+            const remaining = PageUI.GetTiles();
+            if (remaining.length === 0) {
+                PageUI.CloseResourceIframe();
+                PageUI.RemovePdfViewerSource();
+                PageUI._zoomMode = "percent";
+                PageUI._zoomPct = 100;
+                PageUI.UpdateZoomLabel();
+            } else if (activeDeleted) {
+                // The viewed PDF was deleted: open the first remaining document.
+                const first = remaining[0];
+                const nextPdf = await PDFMaster.GetPdfFromUUID(first.dataset.uuid);
+                if (nextPdf) {
+                    nextPdf.Name = first.dataset.name || nextPdf.Name;
+                    await PageUI.ActivateRow(first, nextPdf);
+                }
+            }
+            // Otherwise the viewed PDF was not selected, so it stays open.
             PageUI.SyncWorkspaceState();
-            NotifyToast("success", "Deleted all documents", count === 1 ? "1 document removed." : count + " documents removed.");
+            NotifyToast("success", count === 1 ? "Deleted 1 PDF" : "Deleted " + count + " PDFs",
+                remaining.length === 0 ? "No documents remain." : remaining.length + (remaining.length === 1 ? " document" : " documents") + " kept.");
         } catch (error) {
             PDFMaster.LogError(error);
-            NotifyToast("error", "Delete all failed", String(error));
+            NotifyToast("error", "Delete selected failed", String(error));
         }
     },
 
@@ -1306,7 +1340,7 @@ const PageUI = {
         }
     },
 
-    /* ============ SAVE, SAVE ALL ZIP, PRINT, SHARE ============ */
+    /* ============ SAVE, SAVE SELECTED, PRINT, SHARE ============ */
     async BtnSave_Click() {
         if (!PageUI.FileUrl) {
             NotifyToast("info", "No document selected", "Open a PDF first.");
@@ -1318,35 +1352,51 @@ const PageUI = {
     },
 
     async BtnSaveAll_Click() {
-        const tiles = PageUI.GetTiles();
-        if (tiles.length === 0) {
-            NotifyToast("info", "No documents to save", "Open at least one PDF first.");
+        // Save Selected: only the checked documents. 1 checked = that PDF directly; 2+ = a ZIP.
+        const rows = PageUI.GetSelectedRows();
+        if (rows.length === 0) {
+            NotifyToast("info", "Nothing selected", "Check at least one PDF to save.");
             return;
         }
 
-        PageUI.ShowLoadingPanel("Creating ZIP locally…");
+        const isZip = rows.length > 1;
+        if (isZip) PageUI.ShowLoadingPanel("Creating ZIP locally…");
         try {
-            const carrier = new PdfCarrier();
-            carrier.SessionId = PageUI.SessionId;
-
-            // Save in current sidebar order with live renamed filenames
-            for (const row of tiles) {
+            const list = [];
+            for (const row of rows) {
                 const pdf = await PDFMaster.GetPdfFromUUID(row.dataset.uuid);
                 if (pdf) {
                     if (row.dataset.name) pdf.Name = row.dataset.name;
-                    carrier.PdfList.push(pdf);
+                    list.push(pdf);
                 }
             }
+            if (list.length === 0) {
+                NotifyToast("info", "Nothing selected", "Check at least one PDF to save.");
+                return;
+            }
 
-            const res = await PDFMaster.SaveAllLocal(carrier, "PDF-Master-Files.zip");
+            if (list.length === 1) {
+                const pdf = list[0];
+                const saveName = PdfName.WithExtension(pdf.Name);
+                const blob = new Blob([PdfMaster.DataUrlToBytes(pdf.Base64Url)], { type: "application/pdf" });
+                PdfMaster.Save(blob, saveName);
+                NotifyToast("success", "Saved", saveName);
+                return;
+            }
+
+            const carrier = new PdfCarrier();
+            carrier.SessionId = PageUI.SessionId;
+            carrier.PdfList = list; // sidebar order
+            const zipName = "PDF-Master-Selected.zip";
+            const res = await PDFMaster.SaveAllLocal(carrier, zipName);
             if (res) {
-                NotifyToast("success", "ZIP ready", "PDF-Master-Files.zip · " + res.count + " file" + (res.count === 1 ? "" : "s"));
+                NotifyToast("success", "ZIP ready", zipName + " · " + res.count + " file" + (res.count === 1 ? "" : "s"));
             }
         } catch (error) {
             PDFMaster.LogError(error);
-            NotifyToast("error", "ZIP failed", String(error));
+            NotifyToast("error", isZip ? "ZIP failed" : "Save failed", String(error));
         } finally {
-            PageUI.HideLoadingPanel();
+            if (isZip) PageUI.HideLoadingPanel();
         }
     },
 
@@ -1390,7 +1440,7 @@ const PageUI = {
                 }
             }
         } else {
-            NotifyToast("info", "Share unavailable", "Use Save or Save All (ZIP) to share your files.");
+            NotifyToast("info", "Share unavailable", "Use Save or Save Selected to share your files.");
         }
     },
 
