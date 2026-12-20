@@ -363,6 +363,13 @@ const PageUI = {
         if (!container) return;
         container.style.width = "100%";
         container.style.transform = "";
+        if (window.MobilePdfViewer && MobilePdfViewer.IsActive()) {
+            // Mobile PDF.js canvas viewer: rescale in place instead of reloading a native viewer.
+            if (PageUI._zoomMode === "fit-width") MobilePdfViewer.SetFitWidth();
+            else if (PageUI._zoomMode === "fit-page") MobilePdfViewer.SetFitPage();
+            else MobilePdfViewer.SetZoomPercent(PageUI._zoomPct);
+            return;
+        }
         const current = container.querySelector("object, iframe");
         if (!current || !PageUI.FileUrl) return;
         const url = PageUI.FileUrl + PageUI.ViewerHash();
@@ -408,6 +415,7 @@ const PageUI = {
 
     /* ============ VIEWER ============ */
     RemovePdfViewerSource() {
+        if (window.MobilePdfViewer) MobilePdfViewer.Close();
         if (PageUI.PdfViewer) PageUI.PdfViewer.innerHTML = "";
         PageUI._viewerSource = null;
         PageUI.ActiveUUID = "";
@@ -468,8 +476,12 @@ const PageUI = {
             // Hide resource iframe if open
             if (PageUI.IframeWrap) PageUI.IframeWrap.hidden = true;
 
+            if (window.MobilePdfViewer) MobilePdfViewer.Close();
             PageUI.PdfViewer.innerHTML = "";
-            if (navigator.pdfViewerEnabled) {
+            if (window.MobilePdfViewer && MobilePdfViewer.ShouldUse()) {
+                // Mobile/tablet (or no built-in PDF viewer): lazy-loaded self-hosted PDF.js canvas viewer.
+                await MobilePdfViewer.Open(PageUI.PdfViewer, pdf, displayName);
+            } else if (navigator.pdfViewerEnabled) {
                 const viewer = document.createElement("object");
                 viewer.setAttribute("type", "application/pdf");
                 viewer.setAttribute("data", pdf.BlobUrl + PageUI.ViewerHash());

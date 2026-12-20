@@ -1,3 +1,17 @@
+## 2026-12-20 — [Hambone] Mobile PDF Preview with Self-Hosted PDF.js
+
+### Fixed
+- **Mobile PDF previews:** Android Chrome (which has no inline PDF renderer) and iOS/iPadOS Safari (which only shows the first page inline) now get a reliable, scrollable multi-page preview. Desktop browsers with a built-in PDF viewer keep the native `<object type="application/pdf">` preview and download **0 KB** of PDF.js.
+
+### Added
+- Self-hosted Mozilla **PDF.js v3.11.174** (legacy UMD build, Apache-2.0) under `vendor/pdfjs/` (`pdf.min.js` 377,116 bytes / ~104 KB gzipped, `pdf.worker.min.js` 1,133,660 bytes / ~297 KB gzipped, `LICENSE.txt`). Plain `.js` files, so no `web.config` MIME changes are needed on Azure IIS. `cmaps/` and `standard_fonts/` are not vendored; standard fonts fall back to device fonts.
+- `scripts/mobile-pdf-viewer.js`: lazy-loads PDF.js only when a mobile preview is first needed (loader promise cached), renders a vertical stack of HiDPI canvases (devicePixelRatio capped at 2) with themed `Page N of M` pills, lazy-renders pages via `IntersectionObserver` (400px root margin) and releases far-away canvases. Includes a compact zoom bar (Zoom out / in, Fit Width, Fit Page, Open) because the desktop zoom controls are hidden below 900px. Desktop Zoom In / Zoom Out / Fit Width now rescale the canvas pages when the canvas viewer is active. Password-protected or unreadable PDFs show a themed fallback card with an **Open PDF** button. In-flight renders are cancelled and `pdfDoc.destroy()` is called when switching or removing documents.
+- The canvas viewer is used when `navigator.pdfViewerEnabled === false` or on Android, iPhone, iPad, iPod, or iPadOS desktop-mode Safari (`Macintosh` with `maxTouchPoints > 1`).
+- `dependencies.htm` lists PDF.js (self-hosted, Apache 2.0, lazy-loaded on mobile only).
+
+### Changed
+- `sw.js` cache `pdf-master-cache-v12` → `pdf-master-cache-v13`; precaches `scripts/mobile-pdf-viewer.js` only. The PDF.js files are not precached.
+
 # Changelog
 
 ## 2026-12-19 — [Hambone] Signature Carlton Easter Egg

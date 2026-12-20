@@ -1,4 +1,4 @@
-const CACHE_NAME = "pdf-master-cache-v12";
+const CACHE_NAME = "pdf-master-cache-v13";
 
 console.log("Service worker started.");
 
@@ -37,6 +37,7 @@ self.addEventListener('install', event => {
             "/scripts/startup.js",
             "/scripts/sw-update.js",
             "/scripts/easter-egg.js",
+            "/scripts/mobile-pdf-viewer.js",
             "/styles/main.css", 
             "/styles/mobile.css", 
             "/styles/content.css", 
@@ -139,7 +140,17 @@ self.addEventListener('fetch', event => {
                 
                 // If the resource was not in the cache, try the network.
                 const fetchResponse = await fetch(event.request);
-                
+
+                // Runtime cache (never precached): keep lazily loaded, self-hosted PDF.js files for
+                // offline mobile previews once a device has actually requested them.
+                try {
+                    const url = new URL(event.request.url);
+                    if (event.request.method === "GET" && url.origin === self.location.origin &&
+                        url.pathname.startsWith("/vendor/pdfjs/") && fetchResponse && fetchResponse.ok && fetchResponse.status === 200) {
+                        await cache.put(event.request, fetchResponse.clone());
+                    }
+                } catch (e) {}
+
                 return fetchResponse;
             }
             catch (e)
