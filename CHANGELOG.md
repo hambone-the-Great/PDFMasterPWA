@@ -1,3 +1,12 @@
+## 2026-12-20 — [Hambone] Native Share Button (sw v19)
+- Added a direct **Share** button (`#btnShare`) to the toolbar next to **Save** and **Print**, disabled until a PDF is open. It opens the OS native share sheet with the active PDF attached via the Web Share API (`navigator.share({ files: [file] })`), so the document can be sent through email, messages, AirDrop, Nearby Share, or any installed app on Android, iPhone, iPad, macOS, and Windows.
+- The PDF `File` is built synchronously from the in-memory bytes so `navigator.share()` runs inside the click's user activation (required by Safari/iOS and Chrome Android). Dismissing the share sheet (`AbortError`) is silent.
+- Browsers without file sharing (e.g. Firefox desktop, Linux Chrome) fall back to downloading the active PDF with a friendly toast explaining that direct sharing isn't supported.
+- The existing **⋯** menu **Share Document** item (now `#btnShareMenu`, renamed to avoid a duplicate `btnShare` id) now uses the same file-sharing logic and download fallback instead of sharing the app link when files can't be shared.
+- Desktop toolbar in `styles/main.css`: reduced `.tb` horizontal padding from 10px to 9px (desktop widths ≥ 900px only) so the new **Share** button, zoom controls, and "N pp" page count still fit at 1280px wide without the toolbar scrolling sideways.
+- Mobile toolbar grid in `styles/mobile.css` is now a symmetrical 6×2 layout with all 12 buttons one column each (removed `grid-column: span 2` from **Save**).
+- Documented **Share** in `user-instructions.htm` and bumped service worker cache to `pdf-master-cache-v19` (install keeps `new Request(url, { cache: "reload" })`).
+
 ## 2026-12-20 — [Hambone] PDF Markup Studio v1 (sw v18)
 - Added a full-bleed **Markup** tool (**Markup** button in the desktop toolbar and mobile action grid) with zero new third-party dependencies — lazy-loads self-hosted PDF.js (`/vendor/pdfjs/`) only when opened and burns markups into PDF bytes via `pdf-lib`.
 - Supports **Pan/Scroll**, **Highlight** (translucent drag rectangle), **Underline** (Shift-snaps horizontal), **Freehand Pen**, **Arrow**, **Box**, **Circle/Oval**, and **Text** callouts (click/tap anywhere to type, Enter to place, drag to reposition).

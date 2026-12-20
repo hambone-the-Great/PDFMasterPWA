@@ -1473,34 +1473,54 @@ const PageUI = {
         nw.addEventListener("load", () => nw.print());
     },
 
-    async Share_Document() {
+    // Menu item "Share Document" - same behavior as the toolbar Share button.
+    Share_Document() {
         PageUI.CloseMenu();
-        if (!PageUI.PdfViewerSource) {
+        return PageUI.BtnShare_Click();
+    },
+
+    /**
+     * Toolbar Share: opens the OS native share sheet with the active PDF attached
+     * (Web Share API, Level 2 files). Everything up to navigator.share() runs
+     * synchronously so the click's user activation is still valid on iOS/Android.
+     * Browsers without file sharing fall back to downloading the PDF.
+     */
+    async BtnShare_Click() {
+        const btn = document.getElementById("btnShare");
+        if ((btn && btn.getAttribute("aria-disabled") === "true") || !PageUI.PdfViewerSource) {
             NotifyToast("info", "No document selected", "Open a PDF to share it.");
             return;
         }
-        if (navigator.share) {
-            try {
-                const name = PageUI.GetSaveFileName();
-                const bytes = PdfMaster.DataUrlToBytes(PageUI.PdfViewerSource.Base64Url);
-                const file = new File([bytes], name, { type: "application/pdf" });
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({ title: name, files: [file] });
-                    return;
-                }
-                await navigator.share({
-                    title: "PDF Master",
-                    text: "Edit, Merge & Protect PDFs 100% locally in your browser.",
-                    url: location.origin + "/"
-                });
-            } catch (err) {
-                if (err && err.name !== "AbortError") {
-                    NotifyToast("error", "Share failed", String(err));
-                }
-            }
-        } else {
-            NotifyToast("info", "Share unavailable", "Use Save or Save Selected to share your files.");
+
+        let fileName = PageUI.GetSaveFileName() || "Document.pdf";
+        if (!/\.pdf$/i.test(fileName)) fileName += ".pdf";
+
+        let bytes;
+        try {
+            bytes = PdfMaster.DataUrlToBytes(PageUI.PdfViewerSource.Base64Url);
+        } catch (err) {
+            console.error("Share: could not read PDF bytes", err);
+            NotifyToast("error", "Share failed", "Could not read the active PDF.");
+            return;
         }
+
+        const file = new File([bytes], fileName, { type: "application/pdf" });
+        const shareData = { files: [file], title: fileName };
+
+        if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare(shareData)) {
+            try {
+                await navigator.share(shareData);
+            } catch (err) {
+                if (err && err.name === "AbortError") return; // user dismissed the share sheet
+                console.error("Share failed", err);
+                NotifyToast("error", "Share failed", "Your device could not open the share menu. Try Save instead.");
+            }
+            return;
+        }
+
+        // Fallback: download the active PDF so the user can share it from their files.
+        PdfMaster.Save(new Blob([bytes], { type: "application/pdf" }), fileName);
+        NotifyToast("info", "Sharing not supported", `Direct file sharing isn't supported in this browser — downloaded ${fileName} so you can share it from your files.`);
     },
 
     /* ============ INSTALL APP ============ */

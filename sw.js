@@ -1,4 +1,4 @@
-const CACHE_NAME = "pdf-master-cache-v18";
+const CACHE_NAME = "pdf-master-cache-v19";
 
 console.log("Service worker started.");
 

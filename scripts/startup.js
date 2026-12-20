@@ -75,6 +75,7 @@
     $("btnCancelDeleteAllX").addEventListener("click", () => PageUI.CloseModal("modalDeleteAll"));
     $("modalDeleteAll").addEventListener("click", (e) => { if (e.target.id === "modalDeleteAll") PageUI.CloseModal("modalDeleteAll"); });
     $("btnPrint").addEventListener("click", () => PageUI.BtnPrint_Click());
+    $("btnShare").addEventListener("click", () => PageUI.BtnShare_Click());
     $("chkSelectAll").addEventListener("change", () => PageUI.ToggleSelectAll());
 
     // Zoom controls
@@ -87,7 +88,7 @@
         link.addEventListener("click", (e) => PageUI.LoadLocalResource(e));
     });
     $("btnCloseIframe").addEventListener("click", () => PageUI.CloseResourceIframe());
-    $("btnShare").addEventListener("click", () => PageUI.Share_Document());
+    $("btnShareMenu").addEventListener("click", () => PageUI.Share_Document());
     $("btnViewErrors").addEventListener("click", () => PageUI.BtnViewErrors_Click());
     $("btnDownloadErrorLogMenu").addEventListener("click", () => PageUI.DownloadErrorLog_Click());
     $("btnMenuRefresh").addEventListener("click", () => PageUI.RefreshPage());
