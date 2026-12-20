@@ -1,4 +1,4 @@
-const CACHE_NAME = "pdf-master-cache-v14";
+const CACHE_NAME = "pdf-master-cache-v15";
 
 console.log("Service worker started.");
 
@@ -11,7 +11,9 @@ self.addEventListener('install', event => {
 
         const cache = await caches.open(CACHE_NAME);
 
-        await cache.addAll([
+        // Always bypass the browser HTTP cache during SW install so an update never copies
+        // stale HTML/JS/CSS out of heuristic HTTP cache into the new service worker cache.
+        const PRECACHE_URLS = [
             "/",                  
             "/about.htm",            
             "/app-info.htm",
@@ -84,7 +86,8 @@ self.addEventListener('install', event => {
             "/vendor/fflate.umd.js",
             "/vendor/pdf-encrypt.LICENSE.txt",
             "/vendor/fflate.LICENSE.txt"
-        ]);
+        ];
+        await cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: "reload" })));
 
         // Unobtrusive updates (same lifecycle as BoozeTracker): do NOT call skipWaiting() on install.
         // A new version installs and then waits until the user taps "Update now" in the update banner,

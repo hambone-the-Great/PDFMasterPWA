@@ -1,5 +1,9 @@
 ## 2026-12-20 — [Hambone] App Info & Updates Page
 
+### 2026-12-20 — Bypass HTTP Cache on Service Worker Install (sw v15)
+- Updated `sw.js` (`pdf-master-cache-v14` → `pdf-master-cache-v15`) to precache assets using `new Request(url, { cache: "reload" })`, preventing Chrome/Safari from copying stale HTML/JS/CSS out of the browser HTTP cache during a service worker update.
+- Updated `web.config` to apply `<clientCache cacheControlMode="DisableCache" />` across static files so Azure IIS always sends `Cache-Control: no-cache` and browsers revalidate with `ETag` cleanly.
+
 ### Added
 - `app-info.htm`: new **App Info & Updates** page (same design, Dark/Light theme sync, and in-iframe tabs as the other information pages). Shows **App Version**, **Build Date**, the live **Service Worker Version**, **Service Worker Status** (Active / Waiting update available / Installing / Not active), **PDF Viewer Mode** (Mobile PDF.js Canvas vs Native Browser Viewer, with `navigator.pdfViewerEnabled`), and **Connection** (Online / Offline).
 - `scripts/app-version.js`: single source of truth for the App Version (`1.0.2026.12.20`) and build date.
