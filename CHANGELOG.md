@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-19 — [Hambone] Social Share Landing Pages & Legacy Image Cleanup
+
+### Added
+- Added Linus's 3 social landing pages under `share/`: `share/zero-uploads.htm`, `share/aes-256-protect.htm`, and `share/no-app-store.htm`, with their `2400×1260` OG share cards `share/share-zero-uploads.png`, `share/share-aes-256-protect.png`, and `share/share-no-app-store.png`, and the app preview images `share/desktop-preview.png`, `share/mobile-preview.png`, and `share/protect-preview.png`. All `canonical`, `og:url`, `og:image`, and `twitter:image` URLs point to `https://pdfmaster.azurewebsites.net/share/...`, and every icon, image, and app link resolves (HTTP 200).
+
+### Removed
+- Deleted 9 unused legacy image files from `images/` that had zero references in any HTML, JS, CSS, `manifest.json`, `sw.js`, or `share/*.htm`: `pdf-master-512.png`, `pdf-master-icon.ico`, `pdf-master.png`, `logo-screenshot.png`, `pdf-master-android-screenshot.png`, `pdf-master-iphone-screenshot.png`, `pdf-master-laptop-screenshot.png`, `rtfm.png`, and `share.png`.
+- Kept legacy files that are still listed in the `sw.js` precache (`pdf-256.ico`, `pdf-256.png`, `pdf-icon-480.png`, `pdf-icon.png`, `pdf-merge-icon.ico`, `pdf-protect-icon.ico`, `pdf-protect-logo.png`, `pdf-rotate-icon.ico`, `pdf-split-icon.ico`, `pdf-split-logo.png`), plus `refresh.xcf`, which is unreferenced but is an editor source file rather than an icon or screenshot.
+
+## 2026-12-19 — [Hambone] 2026 Install Icons & Screenshots, Azure `.json` `web.config`, and Schuff Software Company Links
+
+### Added
+- New 2026 app install icons rendered from `images/pdf-master-mark.svg`: `images/icon-192.png` (192×192, `any`), `images/icon-512.png` (512×512, `any`), `images/icon-maskable-512.png` (512×512, `maskable`, mark scaled to 64% inside the safe zone on a solid `#0B0E14` background), and `images/apple-touch-icon.png` (180×180, solid `#0B0E14` background so iOS adds no black/white corners).
+- Fresh install screenshots captured from the 2026 UI with three sample documents loaded (a lease agreement open in the viewer): `images/screenshot-desktop.png` (1280×800, `wide`) and `images/screenshot-mobile.png` (780×1688, 2× 390×844, `narrow`, fit-width).
+- Minimal, secret-free `web.config` that registers the `.json` MIME type (`application/json`) so Azure App Service (Windows/IIS) serves `manifest.json` instead of returning 404. Contains no secrets and is identical for test and production.
+
+### Changed
+- `favicon.ico` replaced with a multi-size (16×16, 32×32, 48×48) ICO of the 2026 mark (previously the legacy PDF snowman icon).
+- `index.htm` and all 7 content pages (`about.htm`, `dependencies.htm`, `privacy.htm`, `terms.htm`, `license.htm`, `contact.htm`, `user-instructions.htm`) now declare the 2026 SVG mark, `icon-192.png`, the new `favicon.ico`, and `apple-touch-icon.png` (content pages previously had no favicon links).
+- `manifest.json`: `icons` now lists `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and `pdf-master-mark.svg`; `screenshots` now lists the new desktop and mobile screenshots.
+- `about.htm`: "Built by Schuff Software Company" heading and both body mentions of Schuff Software Company now link to `https://schuff-software.com/` (`target="_blank" rel="noopener noreferrer"`).
+- `contact.htm`: "Schuff Software Company" under the email address now links to `https://schuff-software.com/`; the website link changed from `https://schuff.software` ("Schuff.Software") to `https://schuff-software.com/` ("schuff-software.com").
+- Footer "© Schuff Software Company" on all 7 content pages now links to `https://schuff-software.com/`.
+- `sw.js`: cache bumped to `pdf-master-cache-v9`; precaches the new icons and screenshots.
+
+### Removed
+- Removed legacy `pdf-master-512.png` from `manifest.json` and the legacy `pdf-master-android-screenshot.png`, `pdf-master-iphone-screenshot.png`, and `pdf-master-laptop-screenshot.png` from `manifest.json` and the `sw.js` precache. The legacy image files themselves are left in `images/` (now unreferenced).
+
+### Fixed (icon refresh)
+- Regenerated `images/icon-maskable-512.png` (512×512) and `images/apple-touch-icon.png` (180×180) as true full-bleed `#1B2130` → `#0B0E14` diagonal gradient squares with no inner rounded box or stroke, removing the nested rounded-square "double box" look. The white PDF document, crimson folded corner, and emerald shield checkmark are centered on the artwork bounds; the artwork is scaled to 0.78 on the maskable icon (fully inside the 80% Android safe circle) and 0.88 on the Apple touch icon.
+- Removed the unused legacy top-hat `images/pdf-master.png` from the `sw.js` precache list (the file itself is left in `images/`).
+
 ## 2026-12-19 — [Harold] 2026 Content Pages Redesign & Audit Catches
 
 ### Added

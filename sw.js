@@ -1,4 +1,4 @@
-const CACHE_NAME = "pdf-master-cache-v8";
+const CACHE_NAME = "pdf-master-cache-v9";
 
 console.log("Service worker started.");
 
@@ -43,8 +43,12 @@ self.addEventListener('install', event => {
             "/images/pdf-256.png",
             "/images/pdf-icon-480.png",
             "/images/pdf-icon.png",
-            "/images/pdf-master.png",
-            "/images/pdf-master-512.png",
+            "/images/icon-192.png",
+            "/images/icon-512.png",
+            "/images/icon-maskable-512.png",
+            "/images/apple-touch-icon.png",
+            "/images/screenshot-desktop.png",
+            "/images/screenshot-mobile.png",
             "/images/pdf-master-mark.svg",
             "/images/og-share-card.png",
             "/images/pdf-merge-icon.ico",
@@ -53,9 +57,6 @@ self.addEventListener('install', event => {
             "/images/pdf-rotate-icon.ico",
             "/images/pdf-split-icon.ico",
             "/images/pdf-split-logo.png",
-            "/images/pdf-master-android-screenshot.png",
-            "/images/pdf-master-iphone-screenshot.png",
-            "/images/pdf-master-laptop-screenshot.png",
             "/images/loading.gif", 
             "/images/refresh.png",
             "/images/folder.png",            

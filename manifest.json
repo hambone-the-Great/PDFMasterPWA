@@ -16,37 +16,44 @@
   ],
   "icons": [
     {
-      "src": "/images/pdf-master-512.png",
+      "src": "/images/icon-192.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
     },
     {
       "src": "/images/pdf-master-mark.svg",
       "type": "image/svg+xml",
-      "sizes": "any"
+      "sizes": "any",
+      "purpose": "any"
     }
   ],
   "screenshots": [
     {
-      "src": "/images/pdf-master-android-screenshot.png",
-      "sizes": "1025x2048",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Android Screenshot of PDF Master PWA."
-    },
-    {
-      "src": "/images/pdf-master-iphone-screenshot.png",
-      "sizes": "1025x2048",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "iPhone Screenshot of PDF Master PWA"
-    },
-    {
-      "src": "/images/pdf-master-laptop-screenshot.png",
-      "sizes": "3840x2060",
+      "src": "/images/screenshot-desktop.png",
+      "sizes": "1280x800",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Laptop Screenshot of PDF Master PWA."
+      "label": "PDF Master desktop workspace with documents sidebar, toolbar, and an open lease agreement"
+    },
+    {
+      "src": "/images/screenshot-mobile.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "PDF Master mobile workspace with Files pill, action grid, and an open lease agreement"
     }
   ]
 }

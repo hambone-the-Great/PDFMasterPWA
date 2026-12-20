@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>PDF Master — Skip the App Store</title>
+<meta name="theme-color" content="#0B0E14" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" type="image/svg+xml" href="/images/pdf-master-mark.svg" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<meta name="description" content="A fast, free PDF PWA that runs 100% locally in your browser with AES-256 encryption and zero tracking. Installs in one tap." />
+<link rel="canonical" href="https://pdfmaster.azurewebsites.net/share/no-app-store.htm" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content="PDF Master" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://pdfmaster.azurewebsites.net/share/no-app-store.htm" />
+<meta property="og:title" content="PDF Master — Skip the App Store" />
+<meta property="og:description" content="A fast, free PDF PWA that runs 100% locally in your browser with AES-256 encryption and zero tracking. Installs in one tap." />
+<meta property="og:image" content="https://pdfmaster.azurewebsites.net/share/share-no-app-store.png" />
+<meta property="og:image:secure_url" content="https://pdfmaster.azurewebsites.net/share/share-no-app-store.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="2400" />
+<meta property="og:image:height" content="1260" />
+<meta property="og:image:alt" content="PDF Master share card: headline “Skip the App Store. Install in One Tap.” with sky-blue highlight, pills for iOS, Android, Desktop, Add to Home Screen and Zero Uploads, and a tilted phone showing the dark-mode PDF Master app." />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@SchuffSoftware" />
+<meta name="twitter:creator" content="@MarcusSchuff" />
+<meta name="twitter:title" content="PDF Master — Skip the App Store" />
+<meta name="twitter:description" content="A fast, free PDF PWA that runs 100% locally in your browser with AES-256 encryption and zero tracking. Installs in one tap." />
+<meta name="twitter:image" content="https://pdfmaster.azurewebsites.net/share/share-no-app-store.png" />
+<meta name="twitter:image:alt" content="PDF Master share card: headline “Skip the App Store. Install in One Tap.” with sky-blue highlight, pills for iOS, Android, Desktop, Add to Home Screen and Zero Uploads, and a tilted phone showing the dark-mode PDF Master app." />
+
+<style>
+  :root {
+    --bg: #0B0E14;
+    --card: #121620;
+    --card2: #181D2A;
+    --card3: #232A3B;
+    --border: rgba(148, 163, 184, 0.16);
+    --border2: rgba(148, 163, 184, 0.30);
+    --t1: #F8FAFC;
+    --t2: #CBD5E1;
+    --t3: #94A3B8;
+    --accent: #38BDF8;
+    --accent-dim: rgba(56, 189, 248, 0.16);
+    --dew: #2DD4BF;
+    --wind: #34D399;
+    --temp: #FB923C;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--t1);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    background-image:
+      radial-gradient(80% 55% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
+      radial-gradient(50% 40% at 100% 25%, rgba(45, 212, 191, 0.08), transparent 60%);
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Brand Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--t1);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: block;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+  }
+
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dew);
+    background: rgba(45, 212, 191, 0.10);
+    border: 1px solid rgba(45, 212, 191, 0.26);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 24px;
+  }
+
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 6vw, 42px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+
+  .hero h1 .hl {
+    background: linear-gradient(95deg, #38BDF8 0%, #2DD4BF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero p {
+    margin: 0 0 20px;
+    color: var(--t2);
+    font-size: clamp(14.5px, 2.6vw, 16.5px);
+    line-height: 1.5;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #F43F5E, #E11D48);
+    color: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.32);
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 10px 28px rgba(225, 29, 72, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .btn-install {
+    background: rgba(52, 211, 153, 0.14);
+    color: #A7F3D0;
+    border-color: rgba(52, 211, 153, 0.38);
+  }
+
+  .btn-install:hover {
+    background: rgba(52, 211, 153, 0.22);
+  }
+
+  /* Main Install Card */
+  .guide-card {
+    background: linear-gradient(165deg, rgba(24, 37, 61, 0.92), rgba(19, 29, 49, 0.96));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 18px 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+  }
+
+  .tabs-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .tabs-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--t3);
+  }
+
+  .tablist {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    background: rgba(11, 14, 20, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 390px;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--t3);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .tab:hover { color: var(--t1); }
+
+  .tab[aria-selected="true"] {
+    background: var(--card3);
+    color: var(--t1);
+    border-color: rgba(56, 189, 248, 0.38);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  .tab svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* Panel Layout */
+  .panel-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    align-items: center;
+  }
+
+  @media (min-width: 760px) {
+    .guide-card { padding: 26px 28px 28px; }
+    .panel-grid {
+      grid-template-columns: 270px 1fr;
+      gap: 32px;
+    }
+  }
+
+  /* Phone Mockup Stage */
+  .phone-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .phone {
+    position: relative;
+    width: 248px;
+    height: 454px;
+    border-radius: 36px;
+    padding: 10px;
+    background: linear-gradient(155deg, #3A4152, #161B27 50%, #0B0E14);
+    border: 1.5px solid rgba(148, 163, 184, 0.32);
+    box-shadow:
+      0 22px 44px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    user-select: none;
+  }
+
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 27px;
+    background: #0B0E14;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 26px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--t1);
+    background: #0B0E14;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 4;
+  }
+
+  .dynamic-island {
+    width: 62px;
+    height: 15px;
+    border-radius: 999px;
+    background: #030712;
+    position: absolute;
+    left: 50%;
+    top: 5px;
+    transform: translateX(-50%);
+  }
+
+  .punch-hole {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #030712;
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    transform: translateX(-50%);
+  }
+
+  .status-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9.5px;
+    color: var(--t2);
+  }
+
+  /* Mini Chrome Top Bar (Android) */
+  .chrome-bar {
+    height: 36px;
+    padding: 0 8px 0 10px;
+    background: #151A26;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 4;
+  }
+
+  .url-pill {
+    flex: 1;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(11, 14, 20, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9.5px;
+    color: var(--t2);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .chrome-tab-count {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--t2);
+    font-size: 9px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    color: var(--t2);
+    flex-shrink: 0;
+  }
+
+  .chrome-dots {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--t1);
+    font-weight: 900;
+    font-size: 14px;
+    flex-shrink: 0;
+    position: relative;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  /* PDF Master app screenshot inside phone preview */
+  .mini-shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .mini-app {
+    flex: 1;
+    overflow: hidden;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background:
+      radial-gradient(120% 80% at 90% -10%, rgba(56, 189, 248, 0.20), transparent 55%),
+      #0B0E14;
+  }
+
+  .mini-appbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mini-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .mini-brand img {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+  }
+
+  .mini-pill {
+    font-size: 9px;
+    color: var(--t2);
+    background: #121620;
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .mini-hero {
+    background: linear-gradient(160deg, #1B2130, #121620);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mini-temp {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .mini-cond {
+    font-size: 10px;
+    color: var(--t2);
+    margin-top: 3px;
+  }
+
+  .mini-meta {
+    text-align: right;
+    font-size: 9.5px;
+    color: var(--t3);
+    line-height: 1.45;
+  }
+
+  .mini-chart {
+    background: #121620;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 9px;
+  }
+
+  .mini-chart-title {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--t2);
+    margin-bottom: 5px;
+  }
+
+  .mini-radar {
+    flex: 1;
+    min-height: 60px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 65% 45%, rgba(56, 189, 248, 0.30), transparent 48%),
+      radial-gradient(circle at 35% 60%, rgba(52, 211, 153, 0.22), transparent 50%),
+      #121620;
+    padding: 7px 9px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--t2);
+  }
+
+  /* Safari Bottom Bar (iOS) */
+  .safari-bar {
+    background: rgba(20, 30, 51, 0.96);
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 6px 10px 8px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 4;
+  }
+
+  .safari-url {
+    height: 22px;
+    border-radius: 8px;
+    background: rgba(11, 14, 20, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    color: var(--t2);
+    margin-bottom: 7px;
+  }
+
+  .safari-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    color: var(--t3);
+  }
+
+  .safari-share-btn {
+    width: 28px;
+    height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    position: relative;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  /* Tap target highlight & ripple */
+  .tap-highlight {
+    background: rgba(56, 189, 248, 0.26) !important;
+    box-shadow: 0 0 0 2px #38BDF8, 0 0 16px rgba(56, 189, 248, 0.55) !important;
+  }
+
+  .tap-dot {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #38BDF8;
+    background: rgba(56, 189, 248, 0.30);
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+    transition: opacity 0.22s ease;
+  }
+
+  .tap-dot.pulse {
+    opacity: 1;
+    animation: tapPulse 1.1s ease-out infinite;
+  }
+
+  @keyframes tapPulse {
+    0%   { transform: translate(-50%, -50%) scale(0.65); opacity: 0.95; }
+    60%  { transform: translate(-50%, -50%) scale(1.22); opacity: 0.35; }
+    100% { transform: translate(-50%, -50%) scale(0.65); opacity: 0.95; }
+  }
+
+  /* Overlay Sheets inside Phone */
+  .sheet-backdrop {
+    position: absolute;
+    inset: 26px 0 0 0;
+    background: rgba(3, 7, 18, 0.58);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+    z-index: 8;
+  }
+
+  .ios-share-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #181D2A;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 18px 18px 0 0;
+    padding: 10px 11px 14px;
+    transform: translateY(105%);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 10;
+  }
+
+  .sheet-handle {
+    width: 32px;
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.35);
+    margin: 0 auto 10px;
+  }
+
+  .sheet-site {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .sheet-site img { width: 28px; height: 28px; border-radius: 7px; }
+  .sheet-site strong { display: block; font-size: 11px; color: var(--t1); }
+  .sheet-site span { display: block; font-size: 9px; color: var(--t3); }
+
+  .sheet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(11, 14, 20, 0.52);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--t2);
+    margin-bottom: 6px;
+  }
+
+  .sheet-row.target {
+    color: var(--t1);
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.60);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+  }
+
+  /* iOS Add Confirm Sheet */
+  .ios-add-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 270px;
+    background: #181D2A;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 18px 18px 0 0;
+    padding: 12px 12px 16px;
+    transform: translateY(105%);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 12;
+  }
+
+  .ios-add-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    margin-bottom: 14px;
+  }
+
+  .ios-add-nav .cancel { color: var(--t3); }
+  .ios-add-nav .title { font-weight: 700; color: var(--t1); }
+  .ios-add-nav .add-btn {
+    color: #081120;
+    background: #38BDF8;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 7px;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+  }
+
+  .add-preview-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(11, 14, 20, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+
+  .add-preview-box img { width: 40px; height: 40px; border-radius: 10px; }
+  .add-preview-box strong { display: block; font-size: 12px; color: var(--t1); }
+  .add-preview-box span { display: block; font-size: 9px; color: var(--t3); margin-top: 2px; }
+
+  /* Android Chrome Menu */
+  .chrome-menu {
+    position: absolute;
+    top: 34px;
+    right: 8px;
+    width: 158px;
+    background: #1B2130;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+    transform-origin: top right;
+    pointer-events: none;
+    transition: opacity 0.24s ease, transform 0.24s ease;
+    z-index: 10;
+  }
+
+  .chrome-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--t2);
+  }
+
+  .chrome-menu-item.target {
+    color: var(--t1);
+    background: rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(56, 189, 248, 0.60);
+  }
+
+  /* Android Install Dialog */
+  .android-dialog {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%) scale(0.92);
+    background: #1B2130;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.26s ease, transform 0.26s ease;
+    z-index: 12;
+  }
+
+  .android-dialog h4 {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--t1);
+  }
+
+  .android-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .android-dialog-actions .cancel {
+    color: var(--t3);
+    padding: 5px 8px;
+  }
+
+  .android-dialog-actions .confirm {
+    color: #081120;
+    background: #38BDF8;
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+  }
+
+  /* Home Screen Finale Overlay (both platforms) */
+  .home-screen {
+    position: absolute;
+    inset: 26px 0 0 0;
+    background:
+      radial-gradient(90% 60% at 50% 10%, rgba(56, 189, 248, 0.28), transparent 60%),
+      linear-gradient(175deg, #141824, #080A0F);
+    padding: 16px 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    z-index: 14;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .home-clock {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .home-clock strong {
+    display: block;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .home-clock span {
+    font-size: 10px;
+    color: var(--t2);
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px 8px;
+  }
+
+  .dummy-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dummy-tile {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+  }
+
+  .dummy-lbl {
+    width: 26px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(148, 163, 184, 0.22);
+  }
+
+  .wm-app-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transform: scale(0.5);
+    opacity: 0;
+    transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+
+  .wm-app-icon img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px #38BDF8, 0 8px 20px rgba(56, 189, 248, 0.45);
+  }
+
+  .wm-app-icon span {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--t1);
+    white-space: nowrap;
+  }
+
+  .installed-pill {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #A7F3D0;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  /* Scene States (driven cleanly by data-step="0|1|2|3") */
+  /* iOS */
+  .phone[data-platform="ios"][data-step="0"] .safari-share-btn { background: rgba(56, 189, 248, 0.26); box-shadow: 0 0 0 2px #38BDF8, 0 0 14px rgba(56, 189, 248, 0.5); }
+  .phone[data-platform="ios"][data-step="1"] .sheet-backdrop,
+  .phone[data-platform="ios"][data-step="2"] .sheet-backdrop { opacity: 1; }
+  .phone[data-platform="ios"][data-step="1"] .ios-share-sheet { transform: translateY(0); }
+  .phone[data-platform="ios"][data-step="2"] .ios-add-sheet { transform: translateY(0); }
+  .phone[data-platform="ios"][data-step="3"] .home-screen { opacity: 1; }
+  .phone[data-platform="ios"][data-step="3"] .wm-app-icon { transform: scale(1); opacity: 1; }
+
+  /* Android */
+  .phone[data-platform="android"][data-step="0"] .chrome-dots { background: rgba(56, 189, 248, 0.26); box-shadow: 0 0 0 2px #38BDF8, 0 0 14px rgba(56, 189, 248, 0.5); }
+  .phone[data-platform="android"][data-step="1"] .sheet-backdrop,
+  .phone[data-platform="android"][data-step="2"] .sheet-backdrop { opacity: 1; }
+  .phone[data-platform="android"][data-step="1"] .chrome-menu { opacity: 1; transform: translateY(0) scale(1); }
+  .phone[data-platform="android"][data-step="2"] .android-dialog { opacity: 1; transform: translateY(-50%) scale(1); }
+  .phone[data-platform="android"][data-step="3"] .home-screen { opacity: 1; }
+  .phone[data-platform="android"][data-step="3"] .wm-app-icon { transform: scale(1); opacity: 1; }
+
+  /* Progress Bar under Phone */
+  .loop-bar {
+    width: 220px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .loop-seg {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.20);
+    overflow: hidden;
+  }
+
+  .loop-seg-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #38BDF8, #2DD4BF);
+    transition: width 0.2s ease;
+  }
+
+  .loop-seg.done .loop-seg-fill { width: 100%; }
+  .loop-seg.active .loop-seg-fill { width: 100%; }
+
+  /* 3-Step Guide List */
+  .steps-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .steps-heading {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--t1);
+  }
+
+  .steps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: rgba(11, 14, 20, 0.50);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  }
+
+  .step-item:hover {
+    border-color: var(--border2);
+  }
+
+  .step-item.active {
+    background: rgba(56, 189, 248, 0.10);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.12);
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--card3);
+    color: var(--t2);
+    font-size: 13px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .step-item.active .step-num {
+    background: #38BDF8;
+    color: #081120;
+  }
+
+  .step-body > strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--t1);
+    margin-bottom: 2px;
+  }
+
+  .step-body p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--t3);
+  }
+
+  .step-item.active .step-body p { color: var(--t2); }
+
+  .step-done-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: rgba(52, 211, 153, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.22);
+    color: var(--t2);
+    font-size: 13px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .step-done-note.active {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.52);
+    color: #ECFDF5;
+  }
+
+  .step-done-note svg { width: 18px; height: 18px; color: var(--wind); flex-shrink: 0; }
+
+  /* Footer */
+  .footer-strip {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    color: var(--t3);
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .footer-strip a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .footer-strip a:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tap-dot.pulse { animation: none; opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+    .ios-share-sheet, .ios-add-sheet, .chrome-menu, .android-dialog, .home-screen, .wm-app-icon {
+      transition: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img src="../images/pdf-master-mark.svg" alt="PDF Master logo" width="34" height="34" />
+        <span>PDF Master</span>
+      </a>
+      <span class="badge">Free PWA · Zero Uploads</span>
+    </header>
+
+    <section class="hero">
+      <h1>Skip the App Store.<br><span class="hl">Install in One Tap.</span></h1>
+      <p>Fast, free PDF PWA for iOS, Android, and desktop — no downloads, no logins, no bloat. Launches full-screen straight from your home screen.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/">Open PDF Master &rarr;</a>
+        <button type="button" class="btn btn-install" id="installAppBtn" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>Install App</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="guide-card" aria-label="How to install PDF Master">
+      <div class="tabs-header">
+        <span class="tabs-label">Choose your phone</span>
+        <div class="tablist" role="tablist" aria-label="Install instructions by platform">
+          <button type="button" class="tab" role="tab" id="tab-ios" aria-controls="panel-ios" aria-selected="true" data-platform="ios">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.465 2.22-1.29 3.015-.84.81-2.01 1.44-3.195 1.35-.135-1.125.45-2.31 1.245-3.075.84-.81 2.13-1.41 3.24-1.29zm3.57 16.41c-.54 1.2-.81 1.74-1.515 2.805-.99 1.485-2.385 3.33-4.11 3.345-1.53.015-1.92-.99-4.005-.975-2.085.015-2.52.99-4.05.975-1.725-.015-3.045-1.695-4.035-3.18C-.48 16.65-.81 11.775.885 9.15c1.2-1.845 3.09-2.925 4.875-2.925 1.815 0 2.955.99 4.455.99 1.455 0 2.34-.99 4.44-.99 1.59 0 3.27.87 4.47 2.37-3.93 2.145-3.285 7.755.81 9.245z"/></svg>
+            <span>iPhone (Safari)</span>
+          </button>
+          <button type="button" class="tab" role="tab" id="tab-android" aria-controls="panel-android" aria-selected="false" data-platform="android">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.49.49 0 0 0-.18-.67.49.49 0 0 0-.67.18l-1.87 3.23A11.43 11.43 0 0 0 12 8.05c-1.69 0-3.29.36-4.72.99L5.41 5.81a.49.49 0 0 0-.67-.18.49.49 0 0 0-.18.67L6.4 9.48A10.78 10.78 0 0 0 1 18.5h22a10.78 10.78 0 0 0-5.4-9.02zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+            <span>Android (Chrome)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- iPhone (Safari) Panel -->
+      <div id="panel-ios" role="tabpanel" aria-labelledby="tab-ios">
+        <div class="panel-grid">
+          <div class="phone-stage">
+            <div class="phone" data-platform="ios" data-step="0" aria-label="Animated iPhone Safari install preview">
+              <div class="phone-screen">
+                <div class="status-bar">
+                  <span>9:41</span>
+                  <div class="dynamic-island"></div>
+                  <span class="status-icons">5G 100%</span>
+                </div>
+
+                <div class="mini-app"><img class="mini-shot" src="mobile-preview.png" alt="PDF Master app on mobile" width="780" height="1688" /></div>
+
+                <div class="safari-bar">
+                  <div class="safari-url">pdfmaster.azurewebsites.net</div>
+                  <div class="safari-actions">
+                    <span aria-hidden="true">&lsaquo;</span>
+                    <span aria-hidden="true">&rsaquo;</span>
+                    <div class="safari-share-btn" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+                    </div>
+                    <span aria-hidden="true">&#9734;</span>
+                    <span aria-hidden="true">&#9744;</span>
+                  </div>
+                </div>
+
+                <div class="sheet-backdrop"></div>
+
+                <!-- iOS Step 2: Share Sheet -->
+                <div class="ios-share-sheet" aria-hidden="true">
+                  <div class="sheet-handle"></div>
+                  <div class="sheet-site">
+                    <img src="../images/pdf-master-mark.svg" alt="" width="28" height="28" />
+                    <div>
+                      <strong>PDF Master</strong>
+                      <span>pdfmaster.azurewebsites.net</span>
+                    </div>
+                  </div>
+                  <div class="sheet-row"><span>Copy</span><span>&#10697;</span></div>
+                  <div class="sheet-row target"><span>Add to Home Screen</span><span>&#65291;</span></div>
+                  <div class="sheet-row"><span>Add Bookmark</span><span>&#9734;</span></div>
+                </div>
+
+                <!-- iOS Step 3: Add Dialog -->
+                <div class="ios-add-sheet" aria-hidden="true">
+                  <div class="ios-add-nav">
+                    <span class="cancel">Cancel</span>
+                    <span class="title">Add to Home Screen</span>
+                    <span class="add-btn">Add</span>
+                  </div>
+                  <div class="add-preview-box">
+                    <img src="../images/pdf-master-mark.svg" alt="" width="40" height="40" />
+                    <div>
+                      <strong>PDF Master</strong>
+                      <span>pdfmaster.azurewebsites.net</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- iOS Finale: Home Screen -->
+                <div class="home-screen" aria-hidden="true">
+                  <div>
+                    <div class="home-clock">
+                      <strong>9:41</strong>
+                      <span>Home Screen</span>
+                    </div>
+                    <div class="home-grid">
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="wm-app-icon">
+                        <img src="../images/pdf-master-mark.svg" alt="" width="40" height="40" />
+                        <span>PDF Master</span>
+                      </div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                    </div>
+                  </div>
+                  <div class="installed-pill">&#10003; Added to Home Screen</div>
+                </div>
+
+                <div class="tap-dot" data-tap-dot="ios"></div>
+              </div>
+            </div>
+
+            <div class="loop-bar" data-loop-bar="ios" aria-hidden="true">
+              <div class="loop-seg active"><div class="loop-seg-fill"></div></div>
+              <div class="loop-seg"><div class="loop-seg-fill"></div></div>
+              <div class="loop-seg"><div class="loop-seg-fill"></div></div>
+              <div class="loop-seg"><div class="loop-seg-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="steps-col">
+            <h2 class="steps-heading">Install on iPhone in 3 taps</h2>
+            <ol class="steps-list" data-steps-list="ios">
+              <li class="step-item active" data-step-index="0">
+                <span class="step-num">1</span>
+                <div class="step-body">
+                  <strong>Tap the Safari Share icon</strong>
+                  <p>Open PDF Master in Safari and tap the square-with-arrow Share button at the bottom of your screen.</p>
+                </div>
+              </li>
+              <li class="step-item" data-step-index="1">
+                <span class="step-num">2</span>
+                <div class="step-body">
+                  <strong>Tap “Add to Home Screen”</strong>
+                  <p>Scroll the share sheet slightly if needed and select <strong>Add to Home Screen</strong>.</p>
+                </div>
+              </li>
+              <li class="step-item" data-step-index="2">
+                <span class="step-num">3</span>
+                <div class="step-body">
+                  <strong>Tap “Add” in the top-right</strong>
+                  <p>Confirm the name and tap <strong>Add</strong> — PDF Master drops right onto your Home Screen.</p>
+                </div>
+              </li>
+            </ol>
+            <div class="step-done-note" data-done-note="ios">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Opens full-screen like a native app — no browser bars, no App Store login.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Android (Chrome) Panel -->
+      <div id="panel-android" role="tabpanel" aria-labelledby="tab-android" hidden>
+        <div class="panel-grid">
+          <div class="phone-stage">
+            <div class="phone" data-platform="android" data-step="0" aria-label="Animated Android Chrome install preview">
+              <div class="phone-screen">
+                <div class="status-bar">
+                  <span>9:41</span>
+                  <div class="punch-hole"></div>
+                  <span class="status-icons">5G 100%</span>
+                </div>
+
+                <div class="chrome-bar">
+                  <div class="url-pill">
+                    <span aria-hidden="true">&#128274;</span>
+                    <span>pdfmaster.azurewebsites.net</span>
+                  </div>
+                  <div class="chrome-tab-count">1</div>
+                  <div class="chrome-dots" aria-hidden="true">&#8942;</div>
+                </div>
+
+                <div class="mini-app"><img class="mini-shot" src="mobile-preview.png" alt="PDF Master app on mobile" width="780" height="1688" /></div>
+
+                <div class="sheet-backdrop"></div>
+
+                <!-- Android Step 2: Chrome Menu -->
+                <div class="chrome-menu" aria-hidden="true">
+                  <div class="chrome-menu-item"><span>New tab</span></div>
+                  <div class="chrome-menu-item"><span>Share…</span></div>
+                  <div class="chrome-menu-item target"><span>&#8681; Install app</span></div>
+                  <div class="chrome-menu-item"><span>Desktop site</span></div>
+                </div>
+
+                <!-- Android Step 3: Install Dialog -->
+                <div class="android-dialog" aria-hidden="true">
+                  <h4>Install app</h4>
+                  <div class="add-preview-box">
+                    <img src="../images/pdf-master-mark.svg" alt="" width="40" height="40" />
+                    <div>
+                      <strong>PDF Master</strong>
+                      <span>pdfmaster.azurewebsites.net</span>
+                    </div>
+                  </div>
+                  <div class="android-dialog-actions">
+                    <span class="cancel">Cancel</span>
+                    <span class="confirm">Install</span>
+                  </div>
+                </div>
+
+                <!-- Android Finale: Home Screen -->
+                <div class="home-screen" aria-hidden="true">
+                  <div>
+                    <div class="home-clock">
+                      <strong>9:41</strong>
+                      <span>Home Screen</span>
+                    </div>
+                    <div class="home-grid">
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="wm-app-icon">
+                        <img src="../images/pdf-master-mark.svg" alt="" width="40" height="40" />
+                        <span>PDF Master</span>
+                      </div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                      <div class="dummy-icon"><div class="dummy-tile"></div><div class="dummy-lbl"></div></div>
+                    </div>
+                  </div>
+                  <div class="installed-pill">&#10003; Installed on Home Screen</div>
+                </div>
+
+                <div class="tap-dot" data-tap-dot="android"></div>
+              </div>
+            </div>
+
+            <div class="loop-bar" data-loop-bar="android" aria-hidden="true">
+              <div class="loop-seg active"><div class="loop-seg-fill"></div></div>
+              <div class="loop-seg"><div class="loop-seg-fill"></div></div>
+              <div class="loop-seg"><div class="loop-seg-fill"></div></div>
+              <div class="loop-seg"><div class="loop-seg-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="steps-col">
+            <h2 class="steps-heading">Install on Android in 3 taps</h2>
+            <ol class="steps-list" data-steps-list="android">
+              <li class="step-item active" data-step-index="0">
+                <span class="step-num">1</span>
+                <div class="step-body">
+                  <strong>Tap Chrome’s ⋮ menu</strong>
+                  <p>Open PDF Master in Chrome and tap the three-dot <strong>⋮</strong> menu in the top-right corner.</p>
+                </div>
+              </li>
+              <li class="step-item" data-step-index="1">
+                <span class="step-num">2</span>
+                <div class="step-body">
+                  <strong>Tap “Install app”</strong>
+                  <p>Choose <strong>Install app</strong> (or <strong>Add to Home screen</strong>) from the Chrome menu.</p>
+                </div>
+              </li>
+              <li class="step-item" data-step-index="2">
+                <span class="step-num">3</span>
+                <div class="step-body">
+                  <strong>Tap “Install” to confirm</strong>
+                  <p>Tap <strong>Install</strong> on the prompt and PDF Master appears right on your Home Screen.</p>
+                </div>
+              </li>
+            </ol>
+            <div class="step-done-note" data-done-note="android">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Opens full-screen like a native app — zero Play Store bloat, instant updates.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-strip">
+      <span>No App Store account</span>
+      <span>&middot;</span>
+      <span>Zero uploads or trackers</span>
+      <span>&middot;</span>
+      <span>Works on iOS, Android &amp; Desktop</span>
+      <span>&middot;</span>
+      <a href="/">Open PDF Master &rarr;</a>
+      <span>&middot;</span>
+      <a href="https://schuff-software.com/" rel="noopener">Schuff Software Company</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      var panels = {
+        ios: document.getElementById("panel-ios"),
+        android: document.getElementById("panel-android")
+      };
+
+      // Coordinates (%) for the pulsing tap ripple on each step (0, 1, 2; hidden on 3)
+      var tapCoords = {
+        ios: [
+          { left: "50%", top: "95%" },
+          { left: "50%", top: "82%" },
+          { left: "86%", top: "41%" },
+          null
+        ],
+        android: [
+          { left: "91%", top: "10.5%" },
+          { left: "68%", top: "26.5%" },
+          { left: "78%", top: "61.5%" },
+          null
+        ]
+      };
+
+      var activePlatform = "ios";
+      var activeStep = 0;
+      var timerId = null;
+      var STEP_MS = 1500; // 4 scenes * 1.5s = 6.0s loop
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function applyStep(platform, step) {
+        activeStep = step;
+        var panel = panels[platform];
+        if (!panel) return;
+
+        var phone = panel.querySelector(".phone");
+        if (phone) phone.setAttribute("data-step", String(step));
+
+        var dot = panel.querySelector('[data-tap-dot="' + platform + '"]');
+        var coord = tapCoords[platform][step];
+        if (dot) {
+          if (coord) {
+            dot.style.left = coord.left;
+            dot.style.top = coord.top;
+            dot.classList.add("pulse");
+          } else {
+            dot.classList.remove("pulse");
+          }
+        }
+
+        var segs = panel.querySelectorAll('[data-loop-bar="' + platform + '"] .loop-seg');
+        for (var i = 0; i < segs.length; i++) {
+          segs[i].classList.toggle("done", i < step);
+          segs[i].classList.toggle("active", i === step);
+        }
+
+        var items = panel.querySelectorAll('[data-steps-list="' + platform + '"] .step-item');
+        for (var j = 0; j < items.length; j++) {
+          items[j].classList.toggle("active", j === step);
+        }
+
+        var doneNote = panel.querySelector('[data-done-note="' + platform + '"]');
+        if (doneNote) doneNote.classList.toggle("active", step === 3);
+      }
+
+      function startLoop() {
+        if (timerId) {
+          window.clearInterval(timerId);
+          timerId = null;
+        }
+        if (reducedMotion) return;
+        timerId = window.setInterval(function () {
+          applyStep(activePlatform, (activeStep + 1) % 4);
+        }, STEP_MS);
+      }
+
+      function selectPlatform(platform) {
+        activePlatform = platform === "android" ? "android" : "ios";
+        tabs.forEach(function (tab) {
+          var isSelected = tab.getAttribute("data-platform") === activePlatform;
+          tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+          tab.setAttribute("tabindex", isSelected ? "0" : "-1");
+        });
+        panels.ios.hidden = activePlatform !== "ios";
+        panels.android.hidden = activePlatform !== "android";
+        applyStep(activePlatform, 0);
+        startLoop();
+      }
+
+      // Wire tab clicks and arrow keys
+      tabs.forEach(function (tab, idx) {
+        tab.addEventListener("click", function () {
+          selectPlatform(tab.getAttribute("data-platform"));
+        });
+        tab.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            var next = tabs[(idx + 1) % tabs.length];
+            next.focus();
+            selectPlatform(next.getAttribute("data-platform"));
+          }
+        });
+      });
+
+      // Allow clicking any step to jump straight to that scene
+      ["ios", "android"].forEach(function (plat) {
+        var list = panels[plat].querySelector('[data-steps-list="' + plat + '"]');
+        if (!list) return;
+        list.addEventListener("click", function (e) {
+          var item = e.target.closest(".step-item");
+          if (!item) return;
+          var idx = parseInt(item.getAttribute("data-step-index"), 10);
+          if (!isNaN(idx)) {
+            applyStep(plat, idx);
+            startLoop();
+          }
+        });
+      });
+
+      // Auto-detect OS from userAgent (Android -> android, iOS -> ios, Desktop -> ios)
+      var ua = navigator.userAgent || "";
+      if (/Android/i.test(ua)) {
+        selectPlatform("android");
+      } else {
+        selectPlatform("ios");
+      }
+
+      // Progressive Install App button (Chrome / Edge / Android beforeinstallprompt)
+      var deferredPrompt = null;
+      var installBtn = document.getElementById("installAppBtn");
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.hidden = false;
+      });
+      if (installBtn) {
+        installBtn.addEventListener("click", function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+            installBtn.hidden = true;
+          });
+        });
+      }
+      window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        if (installBtn) installBtn.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>
