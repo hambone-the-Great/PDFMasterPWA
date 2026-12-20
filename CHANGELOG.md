@@ -1,3 +1,9 @@
+## 2026-12-20 — [Hambone] Refreshed Manifest Screenshots in Dark and Light Mode (sw v17)
+- Recaptured the PWA install screenshots from the current build, showing the transparent PDF Master header icon and the HiDPI mobile PDF.js viewer with its zoom bar and page badge.
+- Added light mode screenshots: `images/screenshot-desktop-light.png` (`1280x800`) and `images/screenshot-mobile-light.png` (`780x1688`), alongside the refreshed dark mode `screenshot-desktop.png` and `screenshot-mobile.png`.
+- `manifest.json`: added `"id": "/"`; `screenshots` now lists all 4 images (2 `wide` at `1280x800`, 2 `narrow` at `780x1688`) with labels naming dark or light mode.
+- Bumped service worker cache to `pdf-master-cache-v17` and precached the two new light mode screenshots (install still uses `new Request(url, { cache: "reload" })`).
+
 ## 2026-12-20 — [Hambone] App Info & Updates Page
 
 ### 2026-12-20 — Transparent PDF Master Header Icon (sw v16)

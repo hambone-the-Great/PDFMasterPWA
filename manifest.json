@@ -4,6 +4,7 @@
   "short_name": "PDF Master",
   "description": "A free, private PDF studio that runs 100% in your browser. Merge, split, rotate, scan and AES-256 protect PDFs — your files never leave your device.",
   "start_url": "/",
+  "id": "/",
   "background_color": "#0B0E14",
   "theme_color": "#121620",
   "orientation": "any",
@@ -46,14 +47,28 @@
       "sizes": "1280x800",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "PDF Master desktop workspace with documents sidebar, toolbar, and an open lease agreement"
+      "label": "PDF Master desktop workspace in dark mode with documents sidebar, toolbar, and an open lease agreement"
+    },
+    {
+      "src": "/images/screenshot-desktop-light.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "PDF Master desktop workspace in light mode with documents sidebar, toolbar, and an open lease agreement"
     },
     {
       "src": "/images/screenshot-mobile.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "PDF Master mobile workspace with Files pill, action grid, and an open lease agreement"
+      "label": "PDF Master mobile workspace in dark mode with Files pill, action grid, zoom bar, and an open lease agreement"
+    },
+    {
+      "src": "/images/screenshot-mobile-light.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "PDF Master mobile workspace in light mode with Files pill, action grid, zoom bar, and an open lease agreement"
     }
   ]
 }
