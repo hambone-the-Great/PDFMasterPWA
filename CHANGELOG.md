@@ -1,3 +1,7 @@
+## 2026-12-20 — [Harold] Social Share Page: Native Device Sharing
+- Added Linus's 4th social landing page `share/native-share.htm` (native device sharing: AirDrop, Nearby Share, Bluetooth, Signal, WhatsApp, Messenger, iMessage, Google Messages) and its `2400×1260` OG share card `share/share-native-share.png`, matching `zero-uploads.htm`, `aes-256-protect.htm`, and `no-app-store.htm`.
+- Verified `canonical`, `og:url`, `og:image`, `og:image:secure_url`, and `twitter:image` URLs point to `https://pdfmaster.azurewebsites.net/share/...`, with `/scripts/easter-egg.js` included.
+
 ## 2026-12-20 — [Hambone] Native Share Button (sw v19)
 - Added a direct **Share** button (`#btnShare`) to the toolbar next to **Save** and **Print**, disabled until a PDF is open. It opens the OS native share sheet with the active PDF attached via the Web Share API (`navigator.share({ files: [file] })`), so the document can be sent through email, messages, AirDrop, Nearby Share, or any installed app on Android, iPhone, iPad, macOS, and Windows.
 - The PDF `File` is built synchronously from the in-memory bytes so `navigator.share()` runs inside the click's user activation (required by Safari/iOS and Chrome Android). Dismissing the share sheet (`AbortError`) is silent.
