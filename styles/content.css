@@ -8,6 +8,10 @@
 :root, [data-theme="dark"] {
   color-scheme: dark;
   --bg-app: #0B0E14;
+  --logo-sheet: #F1F3F7;
+  --logo-sheet-stroke: none;
+  --logo-fold: #E11D48;
+  --logo-shield-stroke: #121620;
   --bg-surface: #121620;
   --bg-elevated: #181D2A;
   --bg-hover: rgba(148,163,184,.09);
@@ -32,6 +36,10 @@
 }
 /* ---------- Tokens: Light ---------- */
 [data-theme="light"] {
+  --logo-sheet: #FFFFFF;
+  --logo-sheet-stroke: #CBD5E1;
+  --logo-fold: #BE123C;
+  --logo-shield-stroke: #FFFFFF;
   color-scheme: light;
   --bg-app: #F5F6F8;
   --bg-surface: #FFFFFF;

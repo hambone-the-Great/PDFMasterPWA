@@ -1,5 +1,10 @@
 ## 2026-12-20 — [Hambone] App Info & Updates Page
 
+### 2026-12-20 — Transparent PDF Master Header Icon (sw v16)
+- Removed the dark rounded-square background tile from the PDF Master SVG icon (`index.htm`, `images/pdf-master-mark.svg`, and all 8 info pages) so it blends cleanly on light mode as well as dark mode.
+- Added theme-aware sheet outline (`--logo-sheet-stroke`) and shield cutout (`--logo-shield-stroke`) variables in `styles/main.css` and `styles/content.css` so the transparent icon stays crisp in both themes.
+- Bumped service worker cache to `pdf-master-cache-v16`.
+
 ### 2026-12-20 — Bypass HTTP Cache on Service Worker Install (sw v15)
 - Updated `sw.js` (`pdf-master-cache-v14` → `pdf-master-cache-v15`) to precache assets using `new Request(url, { cache: "reload" })`, preventing Chrome/Safari from copying stale HTML/JS/CSS out of the browser HTTP cache during a service worker update.
 - Updated `web.config` to apply `<clientCache cacheControlMode="DisableCache" />` across static files so Azure IIS always sends `Cache-Control: no-cache` and browsers revalidate with `ETag` cleanly.

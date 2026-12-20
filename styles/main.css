@@ -33,7 +33,9 @@
   --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
   --glass: rgba(18, 22, 32, 0.84);
   --logo-sheet: #F1F3F7;
+  --logo-sheet-stroke: none;
   --logo-fold: #E11D48;
+  --logo-shield-stroke: #121620;
 }
 
 [data-theme="light"] {
@@ -66,7 +68,9 @@
   --shadow-pop: 0 24px 56px rgba(17, 24, 39, 0.20), 0 2px 8px rgba(17, 24, 39, 0.08);
   --glass: rgba(255, 255, 255, 0.88);
   --logo-sheet: #FFFFFF;
+  --logo-sheet-stroke: #CBD5E1;
   --logo-fold: #BE123C;
+  --logo-shield-stroke: #FFFFFF;
 }
 
 :root {
