@@ -453,3 +453,32 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent-text); bo
   .site-nav, .doc-tabs, .site-footer, .form-actions { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* ---------- App Info & Updates (app-info.htm) ---------- */
+.info-list {
+  margin: 16px 0 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  background: var(--bg-surface); overflow: hidden;
+}
+.info-row {
+  display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 6px 18px;
+  padding: 13px 18px; border-top: 1px solid var(--border-subtle);
+}
+.info-row:first-child { border-top: 0; }
+.info-row dt { color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+.info-row dd { margin: 0; color: var(--text-primary); font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.update-panel .update-help { color: var(--text-secondary); }
+.update-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn:disabled { opacity: .6; cursor: progress; }
+.update-status { min-height: 1.5em; margin: 14px 0 0; font-size: 14.5px; color: var(--text-secondary); }
+.update-status.is-ok { color: var(--trust, var(--text-primary)); font-weight: 600; }
+.update-status.is-warn { color: var(--accent-text); font-weight: 600; }
+.force-refresh {
+  margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--border-subtle);
+}
+.force-refresh h3 { font-size: 15.5px; margin: 0 0 6px; }
+.force-refresh p { margin: 0 0 12px; font-size: 14px; color: var(--text-secondary); }
+.force-refresh .update-status { margin-top: 10px; }
+@media (max-width: 640px) {
+  .info-row { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
+  .update-actions .btn, .force-refresh .btn { width: 100%; }
+}

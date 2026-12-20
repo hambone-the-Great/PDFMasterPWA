@@ -1,4 +1,4 @@
-const CACHE_NAME = "pdf-master-cache-v13";
+const CACHE_NAME = "pdf-master-cache-v14";
 
 console.log("Service worker started.");
 
@@ -14,6 +14,7 @@ self.addEventListener('install', event => {
         await cache.addAll([
             "/",                  
             "/about.htm",            
+            "/app-info.htm",
             "/contact.htm",            
             "/dependencies.htm",
             "/index.htm",            
@@ -36,6 +37,8 @@ self.addEventListener('install', event => {
             "/scripts/imageHelper.js",
             "/scripts/startup.js",
             "/scripts/sw-update.js",
+            "/scripts/app-version.js",
+            "/scripts/app-info.js",
             "/scripts/easter-egg.js",
             "/scripts/mobile-pdf-viewer.js",
             "/styles/main.css", 
@@ -164,6 +167,15 @@ self.addEventListener('fetch', event => {
 
 
 self.addEventListener("message", event => {
+
+    // App Info page: report this worker's cache version (live Service Worker Version readout).
+    if (event.data && event.data.type === "GET_VERSION") {
+        if (event.ports && event.ports[0]) {
+            const m = /-(v[\w.\-]+)$/i.exec(CACHE_NAME);
+            event.ports[0].postMessage({ version: CACHE_NAME, shortVersion: m ? m[1] : CACHE_NAME });
+        }
+        return;
+    }
 
     // Update banner: activate the waiting worker only when the user chooses to update.
     if (event.data && event.data.type === "SKIP_WAITING") {

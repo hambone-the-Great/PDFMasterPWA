@@ -1,3 +1,15 @@
+## 2026-12-20 — [Hambone] App Info & Updates Page
+
+### Added
+- `app-info.htm`: new **App Info & Updates** page (same design, Dark/Light theme sync, and in-iframe tabs as the other information pages). Shows **App Version**, **Build Date**, the live **Service Worker Version**, **Service Worker Status** (Active / Waiting update available / Installing / Not active), **PDF Viewer Mode** (Mobile PDF.js Canvas vs Native Browser Viewer, with `navigator.pdfViewerEnabled`), and **Connection** (Online / Offline).
+- `scripts/app-version.js`: single source of truth for the App Version (`1.0.2026.12.20`) and build date.
+- `scripts/app-info.js`: queries the running service worker live with `postMessage({ type: "GET_VERSION" })` over a `MessageChannel` (falls back to `caches.keys()` for older workers such as v13 that do not answer). **Check for Updates** calls `reg.update()`; if a new worker is waiting (already, or after it finishes installing) it posts `{ type: "SKIP_WAITING" }`, waits for `controllerchange` (6 s fallback), and reloads the top window so the update applies immediately, including when the page is open inside `#iframe_main`. When nothing is new it shows "You're up to date" with the App Version, Service Worker version, and check time. A secondary **Force Refresh (Clear Cache & Reload)** unregisters the service workers and deletes `pdf-master-cache-*` caches, then reloads; saved PDFs in IndexedDB are kept.
+- Linked from the **⋯** menu (About section) as **App Info & Updates**, and from the tabs/footer of the other information pages.
+
+### Changed
+- `sw.js`: cache `pdf-master-cache-v13` → `pdf-master-cache-v14`; added a `GET_VERSION` message handler (replies `{ version: CACHE_NAME, shortVersion: "v14" }`); precaches `/app-info.htm`, `/scripts/app-version.js`, and `/scripts/app-info.js`. PDF.js stays runtime-cached only.
+- `web.config`: added a `<location path="sw.js">` block with `<clientCache cacheControlMode="DisableCache" />` so browsers always revalidate `sw.js`.
+
 ## 2026-12-20 — [Hambone] Mobile PDF Preview with Self-Hosted PDF.js
 
 ### Fixed
