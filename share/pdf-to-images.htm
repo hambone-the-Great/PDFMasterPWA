@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PDF Master — Convert PDF Pages to JPEG, PNG or WebP Images</title>
+<meta name="theme-color" content="#0B0E14" />
+<link rel="icon" type="image/svg+xml" href="/images/pdf-master-mark.svg" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<meta name="description" content="Export PDF pages as crisp JPEG, PNG, or WebP images at 72, 150, or 300 DPI — all pages or a custom range like 1-3, 5. Single pages download directly; multi-page exports come as an instant ZIP. 100% local in your browser, zero uploads, free, no account." />
+<link rel="canonical" href="https://pdfmaster.azurewebsites.net/share/pdf-to-images.htm" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content="PDF Master" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://pdfmaster.azurewebsites.net/share/pdf-to-images.htm" />
+<meta property="og:title" content="PDF Master — Convert PDF Pages to JPEG, PNG or WebP Images" />
+<meta property="og:description" content="Export PDF pages as crisp JPEG, PNG, or WebP images at 72, 150, or 300 DPI — all pages or a custom range like 1-3, 5. Single pages download directly; multi-page exports come as an instant ZIP. 100% local in your browser, zero uploads, free, no account." />
+<meta property="og:image" content="https://pdfmaster.azurewebsites.net/share/share-pdf-to-images.png" />
+<meta property="og:image:secure_url" content="https://pdfmaster.azurewebsites.net/share/share-pdf-to-images.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="2400" />
+<meta property="og:image:height" content="1260" />
+<meta property="og:image:alt" content="PDF Master share card for PDF to Images: export PDF pages as JPEG, PNG or WebP at 72, 150 or 300 DPI, all pages or a page range, single image or ZIP download, 100% local with zero uploads." />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@SchuffSoftware" />
+<meta name="twitter:creator" content="@MarcusSchuff" />
+<meta name="twitter:title" content="PDF Master — Convert PDF Pages to JPEG, PNG or WebP Images" />
+<meta name="twitter:description" content="Export PDF pages as crisp JPEG, PNG, or WebP images at 72, 150, or 300 DPI — all pages or a custom range like 1-3, 5. Single pages download directly; multi-page exports come as an instant ZIP. 100% local in your browser, zero uploads, free, no account." />
+<meta name="twitter:image" content="https://pdfmaster.azurewebsites.net/share/share-pdf-to-images.png" />
+<meta name="twitter:image:alt" content="PDF Master share card for PDF to Images: export PDF pages as JPEG, PNG or WebP at 72, 150 or 300 DPI, all pages or a page range, single image or ZIP download, 100% local with zero uploads." />
+<style>
+  :root {
+    --bg: #0B0E14; --card: #121620; --card2: #181D2A; --card3: #232A3B;
+    --border: rgba(148, 163, 184, 0.16); --border2: rgba(148, 163, 184, 0.30);
+    --t1: #F3F4F8; --t2: #C3C9D6; --t3: #9AA3B4;
+    --crimson: #E11D48; --rose: #FB7185;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--t1); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body { min-height: 100vh; background-image:
+      radial-gradient(80% 55% at 50% -10%, rgba(244, 63, 94, 0.14), transparent 65%),
+      radial-gradient(50% 40% at 100% 30%, rgba(225, 29, 72, 0.14), transparent 60%); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 18px 40px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--t1); font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; display: block; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35); }
+  .badge { font-size: 12px; font-weight: 600; color: #A7F3D0; background: rgba(52, 211, 153, 0.10); border: 1px solid rgba(52, 211, 153, 0.28); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+  .hero { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; margin-bottom: 28px; }
+  .hero-copy { text-align: center; }
+  h1 { margin: 0 0 14px; font-size: clamp(32px, 6.4vw, 54px); line-height: 1.06; letter-spacing: -0.034em; font-weight: 800; }
+  h1 span { display: block; }
+  h1 .hl { background: linear-gradient(92deg, #FB7185 0%, #F43F5E 50%, #E11D48 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.32)); }
+  .hero p { margin: 0 auto 22px; max-width: 560px; color: var(--t2); font-size: clamp(15px, 2.6vw, 18px); line-height: 1.5; }
+  .cta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; border-radius: 12px; font-family: inherit; font-size: 15.5px; font-weight: 700; text-decoration: none; border: 1px solid transparent; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: linear-gradient(135deg, #F43F5E, #E11D48); color: #FFFFFF; box-shadow: 0 8px 24px rgba(225, 29, 72, 0.32); }
+  .btn-primary:hover { box-shadow: 0 10px 28px rgba(225, 29, 72, 0.45); transform: translateY(-1px); }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid #FB7185; outline-offset: 3px; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 460px; margin: 0 auto; }
+  .stat { display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 16px; border-radius: 16px; text-align: left;
+    background: linear-gradient(180deg, rgba(30, 35, 48, 0.82), rgba(18, 22, 32, 0.76)); border: 1px solid rgba(52, 211, 153, 0.26);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px rgba(0, 0, 0, 0.35); }
+  .stat b { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; min-width: 40px; background-image: linear-gradient(180deg, #A7F3D0, #34D399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat span { font-size: 15.5px; font-weight: 650; color: #E5E7EB; }
+  .visual { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 300px; padding-top: 8px; }
+  .desk { width: 86%; max-width: 600px; border-radius: 14px; overflow: hidden; background: #0B0E14; border: 1px solid rgba(203, 213, 225, 0.24);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 30px 60px -16px rgba(0,0,0,.85), 0 0 70px rgba(225, 29, 72, 0.22); transform: perspective(1600px) rotateY(-6deg) rotate(1deg); margin-right: 8%; }
+  .chrome { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: linear-gradient(#1B2130, #151A26); border-bottom: 1px solid rgba(148,163,184,.16); }
+  .chrome i { width: 8px; height: 8px; border-radius: 50%; }
+  .chrome i:nth-child(1){ background:#F87171 } .chrome i:nth-child(2){ background:#FBBF24 } .chrome i:nth-child(3){ background:#34D399 }
+  .chrome span { margin-left: 8px; flex: 1; max-width: 230px; height: 15px; border-radius: 999px; background: rgba(148,163,184,.12); font-size: 9.5px; line-height: 15px; color: #9AA3B4; text-align: center; }
+  .desk img { display: block; width: 100%; height: auto; }
+  .phone { position: absolute; right: 2%; bottom: -10px; width: 27%; max-width: 170px; padding: 5px; border-radius: 28px;
+    background: linear-gradient(155deg, #3A4152 0%, #1E2433 30%, #0B0E14 70%); border: 1px solid rgba(203,213,225,.42); transform: rotate(3deg);
+    box-shadow: 0 0 0 2px #05070B, 0 30px 50px -10px rgba(0,0,0,.9), 0 0 50px rgba(244,63,94,.24); }
+  .phone .screen { position: relative; border-radius: 23px; overflow: hidden; background: #0B0E14; }
+  .phone img { display: block; width: 100%; height: auto; }
+  .phone .isl { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: 42px; height: 12px; border-radius: 999px; background: #05070B; }
+  .modal-shot { display: block; width: min(100%, 380px); height: auto; border-radius: 20px; margin: 0 auto;
+    filter: drop-shadow(0 30px 50px rgba(0,0,0,.7)) drop-shadow(0 0 46px rgba(16,185,129,.22)); }
+  .features { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 8px 0 28px; }
+  .feat { background: linear-gradient(165deg, rgba(24, 29, 42, 0.92), rgba(18, 22, 32, 0.96)); border: 1px solid var(--border); border-radius: 18px; padding: 18px 18px 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32); }
+  .feat .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 12px; background: rgba(225, 29, 72, 0.12); border: 1px solid rgba(251, 113, 133, 0.30); }
+  .feat .ic svg { width: 20px; height: 20px; }
+  .feat h2 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.01em; }
+  .feat p { margin: 0; color: var(--t2); font-size: 14.5px; line-height: 1.5; }
+  .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 22px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 15px 0 12px; border-radius: 999px; font-size: 14.5px; font-weight: 650; color: #E5E7EB; white-space: nowrap;
+    background: rgba(24,29,42,.78); border: 1px solid rgba(251,113,133,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+  .pill svg { width: 17px; height: 17px; }
+  .pill.hot { background: linear-gradient(90deg, rgba(225,29,72,.30), rgba(244,63,94,.16)); border-color: rgba(251,113,133,.55); color: #FFE4E6; }
+  .trust { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; border-radius: 16px; margin-bottom: 28px;
+    background: linear-gradient(90deg, rgba(16,185,129,.14), rgba(52,211,153,.06)); border: 1px solid rgba(52,211,153,.32); color: #D1FAE5; font-size: 15px; line-height: 1.5; }
+  .trust svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; }
+  .trust strong { color: #ECFDF5; }
+  .footer-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px; color: var(--t3); font-size: 13.5px; padding-top: 6px; text-align: center; }
+  .footer-strip a { color: var(--rose); font-weight: 650; text-decoration: none; }
+  .footer-strip a:hover { text-decoration: underline; }
+
+  /* Dialog mock visual */
+  .visual { align-items: center; }
+  .sheet { position: relative; z-index: 4; width: min(100%, 440px); margin: 0 auto; border-radius: 26px; overflow: hidden; padding: 20px 20px 0;
+    background: linear-gradient(170deg, #1A2030 0%, #141926 45%, #10141D 100%);
+    border: 1px solid rgba(203,213,225,.26); color: #F3F4F8;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 34px 64px -16px rgba(0,0,0,.85), 0 12px 28px rgba(0,0,0,.45), 0 0 80px rgba(225,29,72,.24), 0 0 60px rgba(16,185,129,.12); }
+  .sheet .sh-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .sheet .sh-title { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 750; color: #F8FAFC; letter-spacing: -.015em; }
+  .sheet .sh-title svg { width: 20px; height: 20px; color: #FB7185; }
+  .sheet .sh-x { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.18); color: #C3C9D6; }
+  .sheet .sh-x svg { width: 13px; height: 13px; }
+  .file { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; padding: 12px; background: rgba(11,14,20,.62); border: 1px solid rgba(148,163,184,.18); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+  .file .pdf { position: relative; flex: none; width: 36px; height: 45px; border-radius: 7px; background: #F1F3F7; }
+  .file .pdf::before { content: ""; position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: #E11D48; clip-path: polygon(0 0, 100% 100%, 0 100%); border-bottom-left-radius: 3px; }
+  .file .pdf b { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; color: #B91C1C; font-weight: 800; font-size: 9px; letter-spacing: .02em; }
+  .file .meta { flex: 1; min-width: 0; }
+  .file .meta .nm { font-weight: 700; font-size: 15.5px; color: #F3F4F8; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file .meta .sz { color: #9AA3B4; font-weight: 500; font-size: 12px; margin-top: 3px; white-space: nowrap; }
+  .file .ok { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border-radius: 999px; font-weight: 700; font-size: 11.5px; color: #D1FAE5; white-space: nowrap;
+    background: linear-gradient(90deg, rgba(16,185,129,.26), rgba(52,211,153,.14)); border: 1px solid rgba(52,211,153,.55); }
+  .file .ok svg { width: 13px; height: 13px; }
+  .lbl { margin: 16px 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8B95A8; }
+  .chips { display: grid; gap: 8px; }
+  .chips.c4 { grid-template-columns: repeat(4, 1fr); } .chips.c3 { grid-template-columns: repeat(3, 1fr); } .chips.c2 { grid-template-columns: repeat(2, 1fr); }
+  .chip { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 6px 4px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #E5E7EB;
+    background: rgba(24,29,42,.78); border: 1px solid rgba(148,163,184,.22); text-align: center; line-height: 1.15; }
+  .chip small { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 600; color: #9AA3B4; }
+  .chip.on { background: linear-gradient(90deg, rgba(225,29,72,.32), rgba(244,63,94,.18)); border-color: rgba(251,113,133,.65); color: #FFE4E6; box-shadow: 0 0 18px rgba(225,29,72,.22); }
+  .chip.on small { color: #FECDD3; }
+  .rowx { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .rowx .k { font-size: 13px; font-weight: 650; color: #C3C9D6; white-space: nowrap; }
+  .inp { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 10px; background: rgba(11,14,20,.62); border: 1px solid rgba(148,163,184,.24); color: #9AA3B4; font-size: 13px; line-height: 34px; }
+  .inp.val { color: #F3F4F8; font-weight: 650; }
+  .unit { font-size: 13px; font-weight: 650; color: #C3C9D6; }
+  .slider { flex: 1; position: relative; height: 6px; border-radius: 999px; background: rgba(148,163,184,.22); }
+  .slider i { position: absolute; left: 0; top: 0; bottom: 0; width: 75%; border-radius: 999px; background: linear-gradient(90deg, #F43F5E, #FB7185); }
+  .slider i::after { content: ""; position: absolute; right: -8px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #FFF1F2; border: 2px solid #E11D48; }
+  .opts { display: grid; gap: 8px; margin: 14px 0 18px; }
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(11,14,20,.45); border: 1px solid rgba(148,163,184,.14); }
+  .opt b { display: block; font-size: 13.5px; font-weight: 700; color: #F3F4F8; }
+  .opt small { display: block; font-size: 11.5px; color: #9AA3B4; margin-top: 1px; }
+  .sw { flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; background: rgba(148,163,184,.28); }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #E5E7EB; }
+  .sw.on { background: linear-gradient(90deg, #F43F5E, #E11D48); }
+  .sw.on::after { left: 18px; background: #fff; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -20px; border-top: 1px solid rgba(148,163,184,.14); }
+  .act { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; background: rgba(11,14,20,.35); color: #D1D5DE; font-weight: 600; font-size: 13px; }
+  .act + .act { border-left: 1px solid rgba(148,163,184,.14); }
+  .act svg { width: 16px; height: 16px; flex: none; }
+  .res { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 18px; padding: 12px 14px; border-radius: 14px;
+    background: linear-gradient(90deg, rgba(16,185,129,.16), rgba(52,211,153,.06)); border: 1px solid rgba(52,211,153,.38); }
+  .res .from { font-size: 14px; color: #9AA3B4; text-decoration: line-through; }
+  .res .to { font-size: 20px; font-weight: 800; color: #A7F3D0; letter-spacing: -.02em; }
+  .res .arr { color: #6EE7B7; font-weight: 700; }
+  .res .pct { font-size: 12px; font-weight: 700; color: #D1FAE5; padding: 4px 9px; border-radius: 999px; background: rgba(52,211,153,.18); border: 1px solid rgba(52,211,153,.4); white-space: nowrap; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 4px; }
+  .th { position: relative; aspect-ratio: 3 / 4; border-radius: 8px; background: #F1F3F7; overflow: hidden; }
+  .th::before { content: ""; position: absolute; left: 14%; right: 14%; top: 16%; height: 6%; border-radius: 2px; background: #CBD5E1; box-shadow: 0 10px 0 #E2E8F0, 0 20px 0 #E2E8F0; }
+  .th span { position: absolute; right: 4px; bottom: 4px; font-size: 9px; font-weight: 800; color: #fff; padding: 1px 5px; border-radius: 999px; background: rgba(225,29,72,.9); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; color: #FDE68A; }
+  @media (max-width: 480px) { .file .ok { flex-basis: 100%; margin-left: 48px; width: max-content; } .act { padding: 0 12px; font-size: 12px; } .res { flex-wrap: wrap; } }
+  @media (min-width: 860px) {
+    .hero { grid-template-columns: 1.2fr 1fr; gap: 32px; margin: 18px 0 44px; }
+    .hero-copy { text-align: left; }
+    .hero p { margin-left: 0; }
+    .cta-row { justify-content: flex-start; }
+    .stats { margin-left: 0; }
+    .features { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .visual { min-height: 380px; }
+  }
+  @media (max-width: 420px) { .badge { font-size: 11px; padding: 4px 8px; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img src="../images/pdf-master-mark.svg" alt="PDF Master logo" width="34" height="34" />
+        <span>PDF Master</span>
+      </a>
+      <span class="badge">100% Local · Zero Uploads</span>
+    </header>
+
+    <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1><span>Turn PDF Pages</span><span class="hl">Into Crisp Images.</span></h1>
+        <p>Export PDF pages as JPEG, PNG, or WebP at 72, 150, or 300 DPI. Choose all pages or a custom range like 1-3, 5 — download one image directly or get an instant ZIP. 100% local, free, no account.</p>
+        <div class="cta-row"><a class="btn btn-primary" href="/">Open PDF Master &rarr;</a></div>
+      </div>
+      <div class="visual">
+        <div class="sheet" role="img" aria-label="PDF Master PDF to Images dialog: Brochure.pdf with 12 pages, Format JPEG with quality 90%, PNG lossless or WebP, Resolution 72, 150 (selected) or 300 DPI, and Pages All pages or Page range 1-3, 5, exported as a ZIP">
+    <div class="sh-top"><div class="sh-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>PDF to Images</div><div class="sh-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div></div>
+    <div class="file"><div class="pdf"><b>PDF</b></div><div class="meta"><div class="nm">Brochure.pdf</div><div class="sz">12 pp · 6.8 MB</div></div><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>100% Local · Zero Uploads</div></div>
+    <div class="lbl">Format</div>
+    <div class="chips c3"><div class="chip on">JPEG<small>Smaller files</small></div><div class="chip">PNG<small>Lossless</small></div><div class="chip">WebP<small>Smallest</small></div></div>
+    <div class="rowx"><span class="k">Quality</span><span class="slider"><i></i></span><span class="unit">90%</span></div>
+    <div class="lbl">Resolution</div>
+    <div class="chips c3"><div class="chip">72 DPI<small>Small / Web</small></div><div class="chip on">150 DPI<small>Standard</small></div><div class="chip">300 DPI<small>High / Print</small></div></div>
+    <div class="lbl">Pages</div>
+    <div class="chips c2"><div class="chip">All pages<small>12 pages</small></div><div class="chip on">Page range<small>e.g. 1-3, 5</small></div></div>
+    <div class="rowx" style="margin-bottom:14px"><span class="inp val">1-3, 5</span></div>
+    <div class="thumbs"><div class="th"><span>01</span></div><div class="th"><span>02</span></div><div class="th"><span>03</span></div><div class="th"><span>05</span></div></div>
+    <div class="acts" style="margin-top:14px"><div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3B4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M11 4v2h2V4M11 8v2h2V8M11 12v4h2v-4"/></svg>Brochure_images.zip</div><div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3B4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Processed locally</div></div>
+  </div>
+      </div>
+    </section>
+
+    <div class="pills" aria-label="PDF to Images features">
+      <span class="pill hot"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>JPEG, PNG &amp; WebP</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg>72 / 150 / 300 DPI</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Page Ranges</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M11 4v2h2V4M11 8v2h2V8M11 12v4h2v-4"/></svg>Instant ZIP</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Zero Uploads</span>
+    </div>
+
+    <section class="features" aria-label="How PDF to Images works in PDF Master">
+      <article class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 16-5-5-9 9"/></svg></div><h2>JPEG, PNG, or WebP</h2><p>Export crisp <strong>JPEG</strong> or <strong>WebP</strong> with a quality slider (90% by default), or lossless <strong>PNG</strong> when every pixel matters.</p></article>
+      <article class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg></div><h2>The right resolution &amp; pages</h2><p>Pick <strong>72 DPI</strong> (Small / Web), <strong>150 DPI</strong> (Standard), or <strong>300 DPI</strong> (High / Print). Export <strong>All pages</strong> or a custom <strong>Page range</strong> like <code>1-3, 5</code>, checked as you type.</p></article>
+      <article class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M11 4v2h2V4M11 8v2h2V8M11 12v4h2v-4"/></svg></div><h2>Direct download, instant ZIP &amp; privacy</h2><p>One exported page downloads directly (<code>&lt;name&gt;_page-1.jpg</code>); two or more are bundled into <code>&lt;name&gt;_images.zip</code> with numbered filenames. Rendering happens 100% locally in your browser — zero uploads, free, no account, no watermark.</p></article>
+    </section>
+
+    <div class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg><span><strong>Your PDFs never leave your device.</strong> Pages are rendered into images locally in your browser — nothing is uploaded to a server. Free, no account, no watermark.</span></div>
+    </main>
+
+    <footer class="footer-strip">
+      <span>100% client-side</span>
+      <span>&middot;</span>
+      <span>Zero uploads or trackers</span>
+      <span>&middot;</span>
+      <span>Free forever</span>
+      <span>&middot;</span>
+      <a href="/">Open PDF Master &rarr;</a>
+      <span>&middot;</span>
+      <a href="https://schuff-software.com/" rel="noopener">Schuff Software Company</a>
+    </footer>
+  </div>
+  <script src="/scripts/easter-egg.js" defer><\/script>
+</body>
+</html>
