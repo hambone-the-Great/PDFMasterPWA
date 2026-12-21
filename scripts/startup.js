@@ -8,6 +8,7 @@
     const $ = (id) => document.getElementById(id);
 
     // Init theme & sidebar collapse state
+    PageUI.GuardUnavailableActions();
     PageUI.InitTheme();
     PageUI.InitSidebarState();
 

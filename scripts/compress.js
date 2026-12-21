@@ -1046,7 +1046,7 @@
 
     /* ======================= Run from UI ======================= */
     async function runCompression() {
-        if (ui.busy) return;
+        if (ui.busy || ui.confirming) return;
         if (!ui.source || !ui.source.bytes) {
             $("cmpInputError").textContent = "Open a PDF first, or pick one from disk.";
             return;
@@ -1065,6 +1065,23 @@
                 return;
             }
             settings.targetBytes = t;
+        }
+
+        if (typeof window.confirmLargeJob === "function") {
+            ui.confirming = true;
+            let pages = 0;
+            try {
+                if (window.PDFLib) {
+                    const d = await PDFLib.PDFDocument.load(ui.source.bytes.slice(0), { ignoreEncryption: true, updateMetadata: false });
+                    pages = d.getPageCount();
+                }
+            } catch (e) { pages = 0; }
+            const proceed = await window.confirmLargeJob({
+                action: "compress", fileBytes: ui.source.bytes.length, pageCount: pages,
+                detail: "Compressing " + (ui.source.name || "this document") + "."
+            });
+            ui.confirming = false;
+            if (!proceed) return;
         }
 
         resetViews();

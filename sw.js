@@ -1,4 +1,4 @@
-const CACHE_NAME = "pdf-master-cache-v21";
+const CACHE_NAME = "pdf-master-cache-v22";
 
 console.log("Service worker started.");
 
@@ -31,6 +31,7 @@ self.addEventListener('install', event => {
             "/scripts/pdf-lib-helper.js",            
             "/scripts/pdf-lib.min.js",
             "/scripts/pwa-installer.js",
+            "/scripts/confirm-modal.js",
             "/scripts/main.js", 
             "/scripts/menu.js",
             "/scripts/animations.js",

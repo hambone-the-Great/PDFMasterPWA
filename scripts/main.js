@@ -291,6 +291,135 @@ const PageUI = {
         if (PageUI.LoadingPanel) PageUI.LoadingPanel.classList.remove("show");
     },
 
+
+    /* ============ ACTION AVAILABILITY (gray-out + tooltips) ============ */
+    /*
+     * "Selected" documents = the checked sidebar rows, or the open (active) document when
+     * nothing is checked. This matches PageUI.ActiveFiles, which Rotate / Rename / Protect /
+     * Merge operate on.
+     *
+     * Capability per action (verified from the handlers):
+     *   single-document only : Markup, Split, Compress, To Images, Save, Print, Share
+     *                          (each works on the document open in the viewer)
+     *   one or more          : Rename, Rotate, Protect (ActiveFiles)
+     *   checked rows only    : Save Selected (1 checked = PDF, 2+ = ZIP), Delete Selected
+     *   two or more          : Merge
+     *
+     * Unavailable buttons use aria-disabled="true" + .is-disabled (never the native disabled
+     * attribute) so hover tooltips and tap hints keep working.
+     */
+    ACTION_RULES: {
+        btnRename:      { label: "Rename",   mode: "oneOrMore" },
+        btnMarkup:      { label: "Markup",   mode: "single", verb: "mark up" },
+        btnRotate:      { label: "Rotate",   mode: "oneOrMore" },
+        btnSplit:       { label: "Split",    mode: "single", verb: "split" },
+        btnMerge:       { label: "Merge",    mode: "twoOrMore" },
+        btnShowProtect: { label: "Protect",  mode: "oneOrMore" },
+        btnCompress:    { label: "Compress", mode: "single", verb: "compress" },
+        btnPdfToImages: { label: "PDF to Images", mode: "single", verb: "export images from" },
+        btnSave:        { label: "Save",     mode: "single", verb: "save" },
+        btnPrint:       { label: "Print",    mode: "single", verb: "print" },
+        btnShare:       { label: "Share",    mode: "single", verb: "share" },
+        btnCompressMenu:    { label: "Compress", mode: "single", verb: "compress" },
+        btnPdfToImagesMenu: { label: "PDF to Images", mode: "single", verb: "export images from" },
+        btnShareMenu:       { label: "Share", mode: "single", verb: "share" },
+        btnSaveAll:     { label: "Save Selected",   mode: "checked" },
+        btnDeleteAll:   { label: "Delete Selected", mode: "checked" }
+    },
+
+    GetCheckedRows() {
+        return PageUI.GetSelectedRows();
+    },
+
+    GetActionSelectionCount() {
+        const checked = PageUI.GetSelectedRows().length;
+        if (checked > 0) return checked;
+        if (!PageUI._viewerSource) return 0;
+        return document.querySelector("#myFiles .docWrap.active") || PageUI.GetTiles().length ? 1 : 0;
+    },
+
+    ActionUnavailableReason(id) {
+        const rule = PageUI.ACTION_RULES[id];
+        if (!rule) return "";
+        const none = "Open or select a document first";
+        if (rule.mode === "checked") {
+            if (PageUI.GetSelectedRows().length > 0) return "";
+            if (PageUI.GetTiles().length === 0) return none;
+            return rule.label === "Delete Selected"
+                ? "Check one or more documents to delete"
+                : "Check one or more documents to save";
+        }
+        const n = PageUI.GetActionSelectionCount();
+        if (rule.mode === "twoOrMore") return n >= 2 ? "" : "Select 2 or more documents to merge";
+        if (n === 0) return none;
+        if (rule.mode === "single" && n >= 2) return "Select a single document to " + rule.verb;
+        return "";
+    },
+
+    SyncActionAvailability() {
+        Object.keys(PageUI.ACTION_RULES).forEach((id) => {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            if (!btn.dataset.titleEnabled) btn.dataset.titleEnabled = btn.getAttribute("title") || "";
+            if (btn.hasAttribute("disabled")) btn.removeAttribute("disabled");
+            const reason = PageUI.ActionUnavailableReason(id);
+            if (reason) {
+                btn.setAttribute("aria-disabled", "true");
+                btn.classList.add("is-disabled");
+                btn.setAttribute("title", reason);
+            } else {
+                btn.setAttribute("aria-disabled", "false");
+                btn.classList.remove("is-disabled");
+                if (btn.dataset.titleEnabled) btn.setAttribute("title", btn.dataset.titleEnabled);
+                else btn.removeAttribute("title");
+            }
+        });
+    },
+
+    /* Capture-phase guard: a deactivated action never runs; instead show a short hint toast
+       (works for mouse, touch taps, and keyboard Enter/Space which dispatch click). */
+    GuardUnavailableActions() {
+        if (PageUI._availabilityGuardWired) return;
+        PageUI._availabilityGuardWired = true;
+        const selector = Object.keys(PageUI.ACTION_RULES).map((id) => "#" + id).join(",");
+        const block = (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest(selector) : null;
+            if (!btn || btn.getAttribute("aria-disabled") !== "true") return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            if (e.type === "click") {
+                const reason = PageUI.ActionUnavailableReason(btn.id) || "This action isn't available right now";
+                const label = (PageUI.ACTION_RULES[btn.id] || {}).label || "Action";
+                NotifyToast("info", label + " isn't available", reason, { duration: 3000 });
+            }
+        };
+        document.addEventListener("click", block, true);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") block(e);
+        }, true);
+    },
+
+    /* Sum bytes + pages for a set of sidebar rows (used by confirmations / large-job checks). */
+    async SummarizeRows(rows) {
+        const items = [];
+        let bytes = 0, pages = 0;
+        for (const row of rows) {
+            const pdf = await PDFMaster.GetPdfFromUUID(row.dataset.uuid);
+            if (!pdf) continue;
+            const name = PdfName.WithExtension(row.dataset.name || pdf.Name);
+            const b = estimatePdfBytes(pdf);
+            let pc = pdf.PageCount || 0;
+            if (!pc && pdf.Base64Url) {
+                try { pc = await PDFMaster.GetPageCount(pdf.Base64Url); } catch (e) { pc = 0; }
+            }
+            bytes += b;
+            pages += pc;
+            items.push({ row, pdf, name, bytes: b, pages: pc });
+        }
+        return { items, bytes, pages };
+    },
+
     /* ============ TOOLBAR & COUNTS SYNC ============ */
     SyncWorkspaceState() {
         const tiles = PageUI.GetTiles();
@@ -305,20 +434,7 @@ const PageUI = {
         const emptyHint = document.getElementById("sbEmptyHint");
         if (emptyHint) emptyHint.hidden = count > 0;
 
-        // Save Selected / Delete Selected are enabled only while 1+ documents are checked.
-        const selectedCount = tiles.filter((t) => {
-            const c = t.querySelector(".row-check");
-            return c && c.checked;
-        }).length;
-        [PageUI.BtnSaveAll, document.getElementById("btnDeleteAll")].forEach((btn) => {
-            if (!btn) return;
-            btn.setAttribute("aria-disabled", selectedCount > 0 ? "false" : "true");
-            btn.disabled = selectedCount === 0;
-        });
-
-        document.querySelectorAll(".doc-action").forEach((btn) => {
-            btn.setAttribute("aria-disabled", hasActive ? "false" : "true");
-        });
+        PageUI.SyncActionAvailability();
 
         if (PageUI.ViewControls) PageUI.ViewControls.hidden = !hasActive;
         if (PageUI.StageLabel) PageUI.StageLabel.hidden = !hasActive;
@@ -940,6 +1056,30 @@ const PageUI = {
         }
         const targets = PageUI._renameTargets || [];
         PageUI.CloseModal("modalRename");
+
+        // Batch rename (2+ documents): confirm with a preview of the resulting names.
+        if (targets.length >= 2 && window.PdfConfirm) {
+            const ok = await PdfConfirm.ask({
+                title: "Rename " + targets.length + " documents?",
+                subtitle: "An enumerated suffix (1), (2)… is added to each name",
+                icon: "rename",
+                confirmLabel: "Rename Documents",
+                cancelLabel: "Cancel",
+                returnFocus: document.getElementById("btnRename"),
+                build(body) {
+                    PdfConfirm.summary(body, targets.length + " selected documents will be renamed:");
+                    PdfConfirm.list(body, "", targets.map((row, i) => ({
+                        from: PdfName.WithExtension(row.dataset.name),
+                        to: cleaned + " (" + (i + 1) + ").pdf"
+                    })));
+                }
+            });
+            if (!ok) {
+                // Cancel: names stay unchanged; return to the rename dialog with the typed name.
+                PageUI.OpenModal("modalRename", "#txtRenameInput");
+                return;
+            }
+        }
         await PageUI.ApplyRenameToRows(targets, cleaned);
     },
 
@@ -1202,13 +1342,22 @@ const PageUI = {
             NotifyToast("info", "No document selected", "Open a PDF first.");
             return;
         }
-        PageUI.ShowLoadingPanel("Rotating PDF…");
         try {
+            const targets = PageUI.ActiveFiles;
+            if (window.PdfConfirm) {
+                const sum = await PageUI.SummarizeRows(targets);
+                const ok = await PdfConfirm.confirmLargeJob({
+                    action: "rotate", fileBytes: sum.bytes, pageCount: sum.pages,
+                    detail: targets.length > 1 ? "Rotating " + targets.length + " selected documents 90° clockwise." : "",
+                    returnFocus: document.getElementById("btnRotate")
+                });
+                if (!ok) return;
+            }
+            PageUI.ShowLoadingPanel("Rotating PDF…");
             PageUI.RotationDegrees = (PageUI.RotationDegrees + 90) % 360;
             const carrier = new PdfCarrier();
             carrier.SessionId = PageUI.SessionId;
 
-            const targets = PageUI.ActiveFiles;
             for (const file of targets) {
                 const pdf = await PDFMaster.GetPdfFromUUID(file.dataset.uuid);
                 if (pdf) carrier.PdfList.push(pdf);
@@ -1269,14 +1418,24 @@ const PageUI = {
             return;
         }
         err.textContent = "";
-        PageUI.CloseModal("modalSplit");
-        PageUI.ShowLoadingPanel("Splitting PDF…");
 
         try {
             const carrier = new PdfCarrier();
             carrier.SessionId = PageUI.SessionId;
             const pdf = await PDFMaster.GetPdfFromUUID(PageUI.ActiveUUID);
             if (!pdf) throw new Error("Active PDF not found.");
+
+            if (window.PdfConfirm) {
+                const pages = pdf.PageCount || PageUI.PageCount || 0;
+                const ok = await PdfConfirm.confirmLargeJob({
+                    action: "split", fileBytes: estimatePdfBytes(pdf), pageCount: pages,
+                    detail: "Splitting " + (PdfName.WithExtension(pdf.Name) || "this document") + " into separate PDFs."
+                });
+                if (!ok) return; // Split dialog stays open with the entered ranges.
+            }
+
+            PageUI.CloseModal("modalSplit");
+            PageUI.ShowLoadingPanel("Splitting PDF…");
             carrier.PdfList.push(pdf);
 
             const rsp = await PDFMaster.SplitLocal(carrier, ranges);
@@ -1297,6 +1456,34 @@ const PageUI = {
         if (targets.length < 2) {
             NotifyToast("info", "Select 2+ documents", "Check at least two PDFs in the sidebar to merge them in list order.");
             return;
+        }
+
+        if (window.PdfConfirm) {
+            const sum = await PageUI.SummarizeRows(targets);
+            const large = PdfConfirm.isLargeJob({ action: "merge", fileBytes: sum.bytes, pageCount: sum.pages });
+            const ok = await PdfConfirm.ask({
+                title: "Merge " + targets.length + " documents?",
+                subtitle: "Combined into one new PDF, in the order shown below",
+                icon: "merge",
+                confirmLabel: "Merge Documents",
+                cancelLabel: "Cancel",
+                returnFocus: document.getElementById("btnMerge"),
+                build(body) {
+                    PdfConfirm.stats(body, [
+                        ["Documents", String(targets.length)],
+                        ["Combined pages", sum.pages ? PdfConfirm.pagesText(sum.pages) : "—"],
+                        ["Combined size", PdfConfirm.formatSize(sum.bytes) || "—"]
+                    ]);
+                    PdfConfirm.list(body, "Merge order (top to bottom in your Documents list)",
+                        sum.items.map((it) => ({ name: it.name, meta: it.pages ? (it.pages + " pp") : "" })));
+                    if (large) {
+                        PdfConfirm.warningBanner(body, "Large job",
+                            "Merging " + PdfConfirm.pagesText(sum.pages) + " (" + PdfConfirm.formatSize(sum.bytes) + ") is a large job. " +
+                            "It is processed locally in your browser and may take a moment or briefly slow the page while it runs.");
+                    }
+                }
+            });
+            if (!ok) return;
         }
 
         PageUI.ShowLoadingPanel("Merging " + targets.length + " PDFs…");
@@ -1421,6 +1608,15 @@ const PageUI = {
         }
         errEl.textContent = "";
 
+        if (window.PdfConfirm) {
+            const sum = await PageUI.SummarizeRows(PageUI.ActiveFiles);
+            const ok = await PdfConfirm.confirmLargeJob({
+                action: "protect", fileBytes: sum.bytes, pageCount: sum.pages,
+                detail: sum.items.length > 1 ? "Encrypting " + sum.items.length + " selected documents with AES-256." : "Encrypting this document with AES-256."
+            });
+            if (!ok) return; // Protect dialog stays open.
+        }
+
         const allowPrinting = document.getElementById("permPrint").checked;
         const allowCopying = document.getElementById("permCopy").checked;
         const allowModifying = document.getElementById("permModify").checked;
@@ -1490,6 +1686,19 @@ const PageUI = {
             if (list.length === 0) {
                 NotifyToast("info", "Nothing selected", "Check at least one PDF to save.");
                 return;
+            }
+
+            if (list.length > 1 && window.PdfConfirm) {
+                const bytes = list.reduce((t, p) => t + estimatePdfBytes(p), 0);
+                const pages = list.reduce((t, p) => t + (p.PageCount || 0), 0);
+                PageUI.HideLoadingPanel();
+                const ok = await PdfConfirm.confirmLargeJob({
+                    action: "zip", fileBytes: bytes, pageCount: pages,
+                    detail: "Packaging " + list.length + " selected documents into a ZIP file.",
+                    returnFocus: PageUI.BtnSaveAll
+                });
+                if (!ok) return;
+                PageUI.ShowLoadingPanel("Creating ZIP locally…");
             }
 
             if (list.length === 1) {

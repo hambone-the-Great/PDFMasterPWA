@@ -550,7 +550,7 @@
     }
 
     async function runExport() {
-        if (ui.busy) return;
+        if (ui.busy || ui.confirming) return;
         if (!ui.source) {
             toast("info", "No document selected", "Open a PDF first.");
             return;
@@ -560,6 +560,16 @@
             if (ui.pageMode === "range") { showRangeError(sel.error || "Select at least one page."); $("p2iRange").focus(); }
             else toast("error", "Can't export", sel.error || "No pages to export.");
             return;
+        }
+        showRangeError("");
+        if (typeof window.confirmLargeJob === "function") {
+            ui.confirming = true;
+            const proceed = await window.confirmLargeJob({
+                action: "images", fileBytes: ui.source.bytes.length, pageCount: sel.pages.length, dpi: ui.dpi,
+                detail: "Exporting " + sel.pages.length + " page" + (sel.pages.length === 1 ? "" : "s") + " of " + (ui.source.name || "this document") + " as images."
+            });
+            ui.confirming = false;
+            if (!proceed || ui.busy) return;
         }
         showRangeError("");
         const pages = sel.pages;
