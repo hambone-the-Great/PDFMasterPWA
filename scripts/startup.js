@@ -71,6 +71,10 @@
     const openCompress = () => PageUI.BtnCompress_Click();
     $("btnCompress").addEventListener("click", openCompress);
     if ($("btnCompressMenu")) $("btnCompressMenu").addEventListener("click", () => { PageUI.CloseMenu(); openCompress(); });
+    // PDF to Images (lazy-loads /scripts/pdf-to-images.js on first use)
+    const openPdfToImages = () => PageUI.BtnPdfToImages_Click();
+    if ($("btnPdfToImages")) $("btnPdfToImages").addEventListener("click", openPdfToImages);
+    if ($("btnPdfToImagesMenu")) $("btnPdfToImagesMenu").addEventListener("click", () => { PageUI.CloseMenu(); openPdfToImages(); });
     $("btnSave").addEventListener("click", () => PageUI.BtnSave_Click());
     $("btnSaveAll").addEventListener("click", () => PageUI.BtnSaveAll_Click());
     $("btnDeleteAll").addEventListener("click", () => PageUI.BtnDeleteAll_Click());

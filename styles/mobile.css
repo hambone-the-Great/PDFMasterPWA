@@ -27,7 +27,7 @@
   }
   .files-pill svg.i { width: 15px; height: 15px; color: var(--accent-text); }
 
-  /* 2-tier 7 + 6 action icon grid with Compress added (13 buttons, one column each) —
+  /* 2-tier 7 + 7 action icon grid with Compress and To Images added (14 buttons, one column each) —
      zero horizontal overflow down to 340px */
   .toolbar {
     display: grid;

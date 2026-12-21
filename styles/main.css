@@ -271,11 +271,11 @@ body.is-standalone .install-trigger { display: none !important; }
 .tb[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 .tb-spacer { flex: 1; min-width: 8px; }
 
-/* Desktop: tighten toolbar button padding slightly so all 13 action buttons (including
-   Compress) plus the zoom controls and page count fit at 1280px wide without horizontal scrolling. */
+/* Desktop: tighten toolbar button padding slightly so all 14 action buttons (including
+   Compress and To Images) plus the zoom controls and page count fit at 1280px wide without horizontal scrolling. */
 @media (min-width: 900px) {
-  .tb { padding: 0 6px; gap: 6px; }
-  .toolbar .tb-sep { margin: 0 5px; }
+  .tb { padding: 0 4px; gap: 5px; }
+  .toolbar .tb-sep { margin: 0 3px; }
 }
 
 .view-controls { display: flex; align-items: center; gap: 6px; flex: none; }

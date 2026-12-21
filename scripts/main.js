@@ -1167,6 +1167,35 @@ const PageUI = {
         }
     },
 
+    /* ============ PDF TO IMAGES (lazy-loaded module) ============ */
+    LoadPdfToImagesModule() {
+        if (window.PdfToImages) return Promise.resolve(window.PdfToImages);
+        if (PageUI._pdfToImagesLoader) return PageUI._pdfToImagesLoader;
+        PageUI._pdfToImagesLoader = new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = "/scripts/pdf-to-images.js";
+            s.async = true;
+            s.onload = () => window.PdfToImages ? resolve(window.PdfToImages) : reject(new Error("PDF to Images module did not initialize."));
+            s.onerror = () => { PageUI._pdfToImagesLoader = null; s.remove(); reject(new Error("Could not load /scripts/pdf-to-images.js")); };
+            document.head.appendChild(s);
+        });
+        return PageUI._pdfToImagesLoader;
+    },
+
+    async BtnPdfToImages_Click() {
+        if (!PageUI.PdfViewerSource) {
+            NotifyToast("info", "No document selected", "Open a PDF first.");
+            return;
+        }
+        try {
+            const mod = await PageUI.LoadPdfToImagesModule();
+            await mod.Open();
+        } catch (error) {
+            PDFMaster.LogError(error);
+            NotifyToast("error", "PDF to Images unavailable", String(error && error.message ? error.message : error));
+        }
+    },
+
     /* ============ ROTATE ============ */
     async BtnRotate_Click() {
         if (!PageUI.PdfViewerSource) {
