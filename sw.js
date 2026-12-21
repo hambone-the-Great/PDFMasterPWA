@@ -1,4 +1,4 @@
-const CACHE_NAME = "pdf-master-cache-v19";
+const CACHE_NAME = "pdf-master-cache-v20";
 
 console.log("Service worker started.");
 
@@ -44,6 +44,7 @@ self.addEventListener('install', event => {
             "/scripts/easter-egg.js",
             "/scripts/mobile-pdf-viewer.js",
             "/scripts/markup.js",
+            "/scripts/compress.js",
             "/styles/markup.css",
             "/styles/main.css", 
             "/styles/mobile.css", 

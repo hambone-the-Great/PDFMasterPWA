@@ -67,6 +67,10 @@
     $("btnSplit").addEventListener("click", () => PageUI.ShowSplitForm());
     $("btnMerge").addEventListener("click", () => PageUI.BtnMerge_Click());
     $("btnShowProtect").addEventListener("click", () => PageUI.ShowProtectorForm());
+    // Compress (lazy-loads /scripts/compress.js on first use)
+    const openCompress = () => PageUI.BtnCompress_Click();
+    $("btnCompress").addEventListener("click", openCompress);
+    if ($("btnCompressMenu")) $("btnCompressMenu").addEventListener("click", () => { PageUI.CloseMenu(); openCompress(); });
     $("btnSave").addEventListener("click", () => PageUI.BtnSave_Click());
     $("btnSaveAll").addEventListener("click", () => PageUI.BtnSaveAll_Click());
     $("btnDeleteAll").addEventListener("click", () => PageUI.BtnDeleteAll_Click());

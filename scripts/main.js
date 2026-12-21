@@ -1138,6 +1138,35 @@ const PageUI = {
         }
     },
 
+    /* ============ COMPRESS (lazy-loaded module) ============ */
+    LoadCompressModule() {
+        if (window.PdfCompress) return Promise.resolve(window.PdfCompress);
+        if (PageUI._compressLoader) return PageUI._compressLoader;
+        PageUI._compressLoader = new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = "/scripts/compress.js";
+            s.async = true;
+            s.onload = () => window.PdfCompress ? resolve(window.PdfCompress) : reject(new Error("Compress module did not initialize."));
+            s.onerror = () => { PageUI._compressLoader = null; s.remove(); reject(new Error("Could not load /scripts/compress.js")); };
+            document.head.appendChild(s);
+        });
+        return PageUI._compressLoader;
+    },
+
+    async BtnCompress_Click() {
+        if (!PageUI.PdfViewerSource) {
+            NotifyToast("info", "No document selected", "Open a PDF first.");
+            return;
+        }
+        try {
+            const mod = await PageUI.LoadCompressModule();
+            await mod.Open();
+        } catch (error) {
+            PDFMaster.LogError(error);
+            NotifyToast("error", "Compress unavailable", String(error && error.message ? error.message : error));
+        }
+    },
+
     /* ============ ROTATE ============ */
     async BtnRotate_Click() {
         if (!PageUI.PdfViewerSource) {

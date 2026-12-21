@@ -153,8 +153,8 @@ kbd { background: var(--bg-elevated); border: 1px solid var(--border-strong); bo
 .in-iframe .doc-tabs { display: flex; }
 
 /* ---------- Layout ---------- */
-.doc { max-width: calc(var(--measure) + 2 * var(--gutter)); margin: 0 auto; padding: 48px var(--gutter) 40px; }
-.doc-wide { max-width: calc(920px + 2 * var(--gutter)); }
+/* Unified content-page width: every info page (About, App Info, Dependencies, Privacy, Terms, License, User Guide, Contact) shares one 960px container so the tab bar and content never jump. */
+.doc { max-width: calc(960px + 2 * var(--gutter)); margin: 0 auto; padding: 48px var(--gutter) 40px; }
 .doc-tabs {
   display: none; gap: 4px; flex-wrap: wrap; margin: -12px 0 28px;
   padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);
@@ -387,7 +387,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent-text); bo
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--border-subtle); margin-top: 24px; }
 .site-footer-inner {
-  max-width: calc(var(--measure) + 2 * var(--gutter)); margin: 0 auto; padding: 22px var(--gutter) 32px;
+  max-width: calc(960px + 2 * var(--gutter)); margin: 0 auto; padding: 22px var(--gutter) 32px;
   display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between;
   font-size: 13px; color: var(--text-muted);
 }
@@ -400,7 +400,6 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent-text); bo
 /* ---------- Responsive ---------- */
 /* Contact: two columns on wide screens so the form + error-log option fit in one view */
 @media (min-width: 1000px) {
-  .doc-contact { max-width: calc(1080px + 2 * var(--gutter)); }
   .contact-layout { grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
   .contact-layout .contact-card { grid-template-columns: 48px minmax(0, 1fr); }
   .contact-layout .cc-action { grid-column: 1 / -1; }

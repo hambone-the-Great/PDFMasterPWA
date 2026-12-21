@@ -2,7 +2,7 @@
   "lang": "en-us",
   "name": "PDF Master Web App",
   "short_name": "PDF Master",
-  "description": "A free, private PDF studio that runs 100% in your browser. Merge, split, rotate, scan and AES-256 protect PDFs — your files never leave your device.",
+  "description": "A free, private PDF studio that runs 100% in your browser. Merge, split, rotate, mark up, scan, AES-256 protect, and share PDFs — your files never leave your device.",
   "start_url": "/",
   "id": "/",
   "background_color": "#0B0E14",
