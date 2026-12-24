@@ -1656,3 +1656,130 @@ fieldset.perms legend {
 .confirm-warning-icon svg.i { width: 18px; height: 18px; }
 .confirm-warning-text { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); }
 .confirm-warning-text b { color: var(--text-primary); font-size: 13px; }
+
+/* ============ FIND IN PAGE (Ctrl+F / Cmd+F) — [Harold] ============ */
+:root, [data-theme="dark"] {
+  --find-hit: rgba(250, 204, 21, 0.42);
+  --find-hit-border: rgba(202, 138, 4, 0.55);
+  --find-active: rgba(249, 115, 22, 0.62);
+  --find-active-border: #EA580C;
+}
+[data-theme="light"] {
+  --find-hit: rgba(250, 204, 21, 0.45);
+  --find-hit-border: rgba(161, 98, 7, 0.45);
+  --find-active: rgba(249, 115, 22, 0.58);
+  --find-active-border: #C2410C;
+}
+#btnFind.is-active { background: var(--accent-soft); color: var(--accent-text); }
+#btnFind.is-active svg.i { color: var(--accent-text); }
+
+.pdf-find {
+  position: fixed;
+  z-index: 60;
+  top: 8px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(470px, calc(100vw - 28px));
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-primary);
+}
+.pdf-find[hidden] { display: none !important; }
+.pdf-find-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pdf-find-icon { width: 17px; height: 17px; margin: 0 2px 0 6px; color: var(--text-muted); flex: none; }
+.pdf-find-input {
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 13.5px;
+}
+.pdf-find-input::placeholder { color: var(--text-muted); }
+.pdf-find-input:focus { outline: 2px solid var(--accent-text); outline-offset: 0; border-color: transparent; }
+.pdf-find-input::-webkit-search-cancel-button { cursor: pointer; }
+.pdf-find-status {
+  flex: none;
+  min-width: 52px;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+.pdf-find-status:empty { min-width: 0; padding: 0; }
+.pdf-find-status[data-kind="none"] { color: var(--warning); }
+.pdf-find-status[data-kind="busy"] { color: var(--text-muted); font-weight: 500; }
+.pdf-find-btn {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+.pdf-find-btn svg.i { width: 17px; height: 17px; }
+.pdf-find-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.pdf-find-btn.is-disabled, .pdf-find-btn[aria-disabled="true"] { opacity: 0.38; cursor: default; }
+.pdf-find-btn.is-disabled:hover { background: transparent; color: var(--text-secondary); }
+.pdf-find-aa { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.pdf-find-case[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 -2px 0 var(--accent); }
+.pdf-find-note {
+  padding: 2px 8px 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.pdf-find-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.pdf-find-hit {
+  position: absolute;
+  border-radius: 2px;
+  background: var(--find-hit);
+  box-shadow: inset 0 0 0 1px var(--find-hit-border);
+  mix-blend-mode: multiply;
+}
+.pdf-find-hit.is-active {
+  background: var(--find-active);
+  box-shadow: inset 0 0 0 1.5px var(--find-active-border), 0 0 0 2px var(--find-active-border);
+  z-index: 1;
+}
+
+/* Desktop 900–1359px: the 15th toolbar button (Find) would push Fit / page count past the
+   right edge at 1280px, so Find becomes an icon-only button (tooltip + aria-label keep the
+   name) and toolbar spacing tightens slightly. */
+@media (min-width: 900px) and (max-width: 1359px) {
+  .toolbar { gap: 2px; }
+  .tb { padding: 0 3px; gap: 4px; }
+  .toolbar .tb-sep { margin: 0 2px; }
+  .view-controls { gap: 4px; }
+  #btnFind { padding: 0 8px; }
+  #btnFind span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}

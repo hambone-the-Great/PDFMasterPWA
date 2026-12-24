@@ -51,6 +51,10 @@
   .tb svg.i { width: 19px; height: 19px; }
   .tb-primary { padding: 5px 2px 4px; margin: 0; }
 
+  /* Find in Page adds a 15th toolbar button: 5 + 5 + 5 grid (three rows) keeps every label
+     readable without collisions down to 340px. */
+  .toolbar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
   .workspace, .workspace.sb-collapsed { grid-template-columns: 1fr; }
   .sb-collapse-btn { display: none !important; }
 
@@ -138,4 +142,24 @@
   .toolbar { padding: 5px 4px; gap: 3px; }
   .tb { font-size: 10.5px; height: 48px; }
   .tb svg.i { width: 18px; height: 18px; }
+}
+
+@media (max-width: 899px) {
+  .pdf-find {
+    left: 8px;
+    right: 8px !important;
+    width: auto;
+    padding: 5px;
+  }
+  .pdf-find-row { gap: 2px; }
+  .pdf-find-icon { display: none; }
+  .pdf-find-input { height: 34px; font-size: 16px; padding: 0 6px; }
+  .pdf-find-btn { width: 32px; height: 34px; }
+  .pdf-find-status { min-width: 42px; font-size: 12px; padding: 0 2px; }
+}
+
+/* Find in Page on phones: reserve room under the canvas viewer's zoom bar so the floating
+   Find bar never covers the top of page 1. */
+@media (max-width: 899px) {
+  body.find-open #pdfViewer.mpv-host .mpv-pages { padding-top: 52px; }
 }
