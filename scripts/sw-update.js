@@ -13,6 +13,8 @@
   "use strict";
 
   if (!("serviceWorker" in navigator)) return;
+  // Legacy *.azurewebsites.net redirect in progress (scripts/domain-redirect.js): do not re-register.
+  if (window.__PDFMasterLegacyRedirect) return;
 
   var APP_NAME = "PDF Master";
   var SW_UPDATE_CHECK_MIN_INTERVAL_MS = 60 * 1000;
