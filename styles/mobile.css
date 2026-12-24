@@ -163,3 +163,22 @@
 @media (max-width: 899px) {
   body.find-open #pdfViewer.mpv-host .mpv-pages { padding-top: 52px; }
 }
+
+/* Legacy *.azurewebsites.net deprecation banner on phones/tablets (banner mode only) */
+@media (max-width: 899px) {
+  .domain-redirect-banner {
+    justify-content: flex-start;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .domain-redirect-banner-text {
+    flex: 1 1 100%;
+    text-align: left;
+    padding-right: 36px;
+  }
+  .domain-redirect-banner-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+  }
+}

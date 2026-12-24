@@ -1783,3 +1783,69 @@ fieldset.perms legend {
     white-space: nowrap;
   }
 }
+
+/* ==========================================================================
+   Legacy *.azurewebsites.net deprecation banner (scripts/domain-redirect.js, MODE = "banner").
+   Only inserted on *.azurewebsites.net hosts. In normal document flow at the top of <body>.
+   ========================================================================== */
+.domain-redirect-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--accent);
+  font-size: 14px;
+  line-height: 1.4;
+  position: relative;
+  z-index: 60;
+}
+.domain-redirect-banner-text {
+  margin: 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.domain-redirect-banner-text strong {
+  color: var(--text-primary);
+}
+.domain-redirect-banner-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.domain-redirect-banner-link:hover {
+  background: var(--accent-hover);
+}
+.domain-redirect-banner-link:focus-visible,
+.domain-redirect-banner-close:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+.domain-redirect-banner-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.domain-redirect-banner-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
