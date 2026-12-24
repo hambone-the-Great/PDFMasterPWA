@@ -108,14 +108,17 @@
     // Protect Modal
     $("btnCancelProtect").addEventListener("click", () => PageUI.CloseModal("modalProtect"));
     $("btnCancelProtectX").addEventListener("click", () => PageUI.CloseModal("modalProtect"));
-    $("btnProtect").addEventListener("click", () => PageUI.BtnProtect_Click());
+    // Protect runs only from the form's submit event (Encrypt & Save is type="submit";
+    // Enter in either password field submits the form implicitly). preventDefault() guarantees
+    // the form can never navigate / reload or put the passwords into the query string.
+    $("frmProtectPdf").addEventListener("submit", (e) => {
+        e.preventDefault();
+        PageUI.BtnProtect_Click();
+    });
     $("txtPassword").addEventListener("input", () => PageUI.UpdatePasswordFeedback());
     $("txtPassword2").addEventListener("input", () => PageUI.UpdatePasswordFeedback());
     $("btnTogglePw1").addEventListener("click", () => PageUI.TogglePasswordVisibility("txtPassword", "btnTogglePw1"));
     $("btnTogglePw2").addEventListener("click", () => PageUI.TogglePasswordVisibility("txtPassword2", "btnTogglePw2"));
-    $("txtPassword2").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); PageUI.BtnProtect_Click(); }
-    });
 
     // Split Modal
     $("btnCancelSplit").addEventListener("click", () => PageUI.CloseModal("modalSplit"));

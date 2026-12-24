@@ -380,6 +380,11 @@
         <span class="meta" id="protectFileMeta"></span>
       </div>
 
+      <!-- Form keeps the password fields inside a <form> (clears the Chrome "password field is not contained in a form" warning).
+           display: contents keeps .m-body/.m-foot as direct flex children of .modal, so layout is unchanged. -->
+      <form id="frmProtectPdf" class="protect-form" novalidate autocomplete="off">
+        <!-- Hidden username field: Chrome asks password forms to include an (optionally hidden) username field for accessibility / password managers. Never shown or focused. -->
+        <input type="text" id="txtProtectUsername" name="username" autocomplete="username" hidden aria-hidden="true" tabindex="-1" />
       <div class="m-body">
         <div class="field">
           <label for="txtPassword">Password</label>
@@ -436,10 +441,11 @@
 
       <div class="m-foot">
         <button type="button" class="btn-ghost" id="btnCancelProtect">Cancel</button>
-        <button type="button" class="btn-cta primary" id="btnProtect">
+        <button type="submit" class="btn-cta primary" id="btnProtect">
           <svg class="i"><use href="#i-lock"/></svg>Encrypt &amp; Save
         </button>
       </div>
+      </form>
     </div>
   </div>
 

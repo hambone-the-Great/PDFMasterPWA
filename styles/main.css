@@ -1783,3 +1783,6 @@ fieldset.perms legend {
     white-space: nowrap;
   }
 }
+
+/* Protect PDF form wrapper: no box of its own, so .m-body and .m-foot stay direct flex children of .modal. */
+.protect-form { display: contents; }
