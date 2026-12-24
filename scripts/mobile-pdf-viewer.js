@@ -580,6 +580,21 @@
             active.Layout();
             return true;
         },
+        /* [Harold] Find in Page hooks: read-only access to the live PDF.js document and
+           its page stack so the search overlay can align with the rendered canvases. */
+        GetDocument() {
+            if (!this.IsActive() || active.fallbackShown) return null;
+            return active.doc || null;
+        },
+        GetPageElement(num) {
+            if (!this.IsActive()) return null;
+            const p = active.pages[num - 1];
+            return p ? p.wrap : null;
+        },
+        GetPageCount() {
+            return this.IsActive() ? active.pages.length : 0;
+        },
+
         GetState() {
             if (!this.IsActive()) return null;
             return {
